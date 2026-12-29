@@ -65,7 +65,9 @@ main:focus { outline: none; }
 .find { display: flex; align-items: center; gap: 10px; width: 208px; height: 40px; padding: 0 10px 0 12px; border: 1px solid var(--navy-3); border-radius: 8px; background: var(--navy-2); color: var(--on-dark); font-size: 14px; }
 .find:hover { border-color: var(--navy-4); color: #fff; }
 .find kbd { margin-left: auto; padding: 2px 6px; border: 1px solid var(--navy-4); border-radius: 5px; font: 500 11px var(--sans); }
-.header .round { display: none; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 8px; background: var(--navy-2); color: #fff; }
+.header svg { flex: none; }
+.find { flex: none; white-space: nowrap; }
+.header .round { display: none; flex: none; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 8px; background: var(--navy-2); color: #fff; }
 .menu { position: absolute; right: 32px; top: 62px; width: 240px; padding: 8px; border: 1px solid var(--navy-3); border-radius: 12px; background: var(--navy-2); box-shadow: 0 24px 64px rgba(2, 6, 23, 0.6); }
 .menu a { display: block; padding: 12px 14px; border-radius: 8px; color: #e2e8f0; font-weight: 500; }
 .menu a:hover, .menu a[aria-current] { background: var(--navy-3); color: #fff; }
@@ -237,6 +239,13 @@ a.row:hover b { color: var(--blue); }
 .footer .about { max-width: 300px; color: var(--on-dark-mute); }
 .footer .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-block: 22px 30px; border-top: 1px solid var(--navy-2); font-size: 14px; color: var(--on-dark-mute); }
 
+@media (max-width: 1190px) {
+  /* No room for the search box beside the menu: the button with the icon takes its place. */
+  .find { display: none; }
+  .header .wrap { gap: 20px; }
+  .header .round:not([aria-controls]) { display: grid; }
+  .header .btn { order: 1; }
+}
 @media (max-width: 1240px) { .head > svg { opacity: 0.35; } }
 @media (max-width: 1100px) {
   .docs { grid-template-columns: 220px minmax(0, 1fr); gap: 36px; }
