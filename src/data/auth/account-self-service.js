@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const publicIdentity = "Public identity API";
 
@@ -823,36 +824,6 @@ const group = {
       }
     },
     {
-      "method": "POST",
-      "path": "/me/erasure-request",
-      "summary": "Request erasure of the authenticated user's data.",
-      "surface": publicIdentity,
-      "details": {
-        "overview": "Creates a self-service data erasure request for the signed-in user. Empty request bodies are allowed and create a default request.",
-        "notes": [
-          ...writeNotes("account:user:delete:self", true),
-          "reason is optional and is stored with the erasure request when provided."
-        ],
-        "headers": writeHeaders,
-        "requestBody": {
-          "type": "JSON object",
-          "description": "Optional erasure request metadata.",
-          "fields": [
-            {
-              "name": "reason",
-              "type": "string",
-              "required": false,
-              "description": "Optional reason for the erasure request."
-            }
-          ],
-          "example": {
-            "reason": "User requested account erasure"
-          }
-        },
-        "responses": commonWriteResponses("The erasure request was created.", success(erasureExample, "Data erasure request created successfully"), "Failed to create erasure request")
-      }
-    },
-    {
       "method": "GET",
       "path": "/profile/",
       "summary": "Read the authenticated user's default profile.",
@@ -1426,7 +1397,83 @@ const group = {
         "requestBody": emptyBody,
         "responses": commonWriteResponses("User settings were deleted.", success(userSettingExample, "User setting deleted successfully"), "Delete user setting failed")
       }
-    }
+    },
+    endpoint({
+      "method": "GET",
+      "path": "/account/consents",
+      "summary": "List my consents.",
+      "overview": "Returns what the signed-in person has agreed to, such as the terms of service, with the version and the date.",
+      "done": "The consents were returned.",
+      "data": [
+        {
+          "uuid": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec",
+          "consent_type": "terms_of_service",
+          "policy_version": "2026-12",
+          "accepted": true,
+          "created_at": "2026-12-30T04:12:00Z"
+        }
+      ],
+      "message": "Consents fetched successfully"
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/account/consents/withdraw",
+      "summary": "Withdraw a consent of mine.",
+      "overview": "Withdraws one kind of consent of the signed-in person.",
+      "body": "The consent to withdraw.",
+      "fields": [
+        [
+          "consent_type",
+          "string",
+          true,
+          "The type, as GET /account/consents returns it."
+        ]
+      ],
+      "example": {
+        "consent_type": "marketing"
+      },
+      "done": "The consent was withdrawn.",
+      "message": "Consent withdrawn successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid consent_type",
+          "The type is not known."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/account/deletion/cancel",
+      "summary": "Cancel an account deletion with the link from the email.",
+      "overview": "The email about a deletion holds a link to cancel it. The account is closed during the waiting time, so this call needs no session.",
+      "open": true,
+      "notes": [
+        "Every failure gives the same answer, so it does not show if a token exists.",
+        "The calls are limited like a password reset."
+      ],
+      "body": "The token from the email.",
+      "fields": [
+        [
+          "token",
+          "string",
+          true,
+          "Token of the cancellation link."
+        ]
+      ],
+      "example": {
+        "token": "eyJ..."
+      },
+      "done": "The deletion was cancelled and the account is open again.",
+      "message": "Account deletion cancelled. You can sign in again.",
+      "errors": [
+        [
+          "400 Bad Request",
+          "This cancellation link is invalid or has expired",
+          "The token is wrong, used or too old."
+        ]
+      ]
+    })
   ]
 };
 

@@ -21,13 +21,13 @@ export const apiGroupNav = [
     "slug": "setup",
     "label": "Setup",
     "description": "Initial bootstrap APIs for first tenant creation, first administrator creation, setup completion, and control-service registration.",
-    "endpointCount": 6
+    "endpointCount": 5
   },
   {
     "slug": "operations",
     "label": "Operations",
     "description": "Health, readiness, liveness, OpenAPI, and private metrics endpoints used by load balancers and operators.",
-    "endpointCount": 7
+    "endpointCount": 8
   },
   {
     "slug": "tenant-discovery",
@@ -39,7 +39,7 @@ export const apiGroupNav = [
     "slug": "tenants-members",
     "label": "Tenants and Members",
     "description": "Tenant administration APIs for tenant lifecycle, tenant status, tenant membership, and ownership changes.",
-    "endpointCount": 10
+    "endpointCount": 11
   },
   {
     "slug": "tenant-settings",
@@ -51,13 +51,13 @@ export const apiGroupNav = [
     "slug": "users",
     "label": "Users",
     "description": "Administrative user APIs for account lifecycle, status, verification, roles, MFA visibility, identities, devices, sessions, consents, profiles, lockout remediation, and erasure requests.",
-    "endpointCount": 32
+    "endpointCount": 35
   },
   {
     "slug": "roles",
     "label": "Roles",
     "description": "Role CRUD, status lifecycle, and role-permission assignment APIs used to define what users receive when a role is assigned.",
-    "endpointCount": 9
+    "endpointCount": 12
   },
   {
     "slug": "invites",
@@ -69,25 +69,25 @@ export const apiGroupNav = [
     "slug": "account-self-service",
     "label": "Account Self-Service",
     "description": "Authenticated user-owned APIs for account details, profile management, devices, sessions, consent, recovery, settings, external identity links, and self-service erasure.",
-    "endpointCount": 39
+    "endpointCount": 41
   },
   {
     "slug": "auth",
     "label": "Authentication",
     "description": "Public login, registration, token refresh, logout, password recovery, email verification, magic links, SMS login, MFA challenge completion, and registration context APIs.",
-    "endpointCount": 19
+    "endpointCount": 23
   },
   {
     "slug": "oauth-oidc",
     "label": "OAuth 2.0 and OIDC",
     "description": "Authorization server APIs for authorization code, PKCE, consent, token exchange, introspection, discovery, JWKS, userinfo, logout, PAR, device flow, CIBA, broker callbacks, signing keys, and dynamic client registration.",
-    "endpointCount": 32
+    "endpointCount": 35
   },
   {
     "slug": "clients",
     "label": "Applications and Clients",
     "description": "Public client discovery plus administrative OAuth client lifecycle, secrets, configuration, URIs, identity-provider connections, API audiences, permissions, and role assignments.",
-    "endpointCount": 27
+    "endpointCount": 29
   },
   {
     "slug": "identity-providers",
@@ -105,7 +105,7 @@ export const apiGroupNav = [
     "slug": "iam",
     "label": "APIs & Resources",
     "description": "Resource APIs, permissions, policies, services, policy bindings, policy history, policy bundles, and service-to-service authorization decisions.",
-    "endpointCount": 31
+    "endpointCount": 32
   },
   {
     "slug": "mfa",
@@ -123,7 +123,7 @@ export const apiGroupNav = [
     "slug": "branding",
     "label": "Branding",
     "description": "Branding records and active theme control, public branding and logo serving, and the email and SMS templates that carry the tenant's message content.",
-    "endpointCount": 16
+    "endpointCount": 17
   },
   {
     "slug": "messaging",
@@ -135,7 +135,7 @@ export const apiGroupNav = [
     "slug": "events-webhooks",
     "label": "Events and Webhooks",
     "description": "Webhook receiver configuration, subscriptions, delivery history, replay, auth event history, event type configuration, event routes, and management audit logs.",
-    "endpointCount": 25
+    "endpointCount": 26
   },
   {
     "slug": "workload-identity-federation",

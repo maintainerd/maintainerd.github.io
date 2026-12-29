@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const root = "Router root";
 const management = "Management router";
@@ -244,7 +245,44 @@ const group = {
           }
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "GET",
+      "path": "/dashboard/summary",
+      "summary": "Read the numbers of the console dashboard.",
+      "overview": "Counts users, services, applications, identity providers and roles of the tenant, and the sign-ins of the last 24 hours.",
+      "permission": "tenant:read",
+      "done": "The numbers were returned.",
+      "data": {
+        "users": {
+          "total": 29,
+          "active": 26,
+          "inactive": 1,
+          "suspended": 1,
+          "pending": 1
+        },
+        "services": {
+          "total": 2,
+          "active": 2
+        },
+        "clients": {
+          "total": 6,
+          "active": 6
+        },
+        "identity_providers": {
+          "total": 3,
+          "active": 2,
+          "inactive": 1
+        },
+        "roles": {
+          "total": 5,
+          "active": 5
+        },
+        "recent_logins_24h": 32,
+        "failed_logins_24h": 4
+      },
+      "message": "Dashboard summary fetched successfully"
+    })
   ]
 };
 

@@ -27,7 +27,7 @@
   let shown = $state(0);
 
   const features = [
-    ["Sign-in", "key", ["Passwords, magic links and email or SMS codes", "Passkeys, authenticator apps and backup codes", "Google, Microsoft, GitHub, GitLab, LinkedIn, Facebook, X, Auth0, Cognito and any SAML or OpenID provider", "Sign-up pages and invitations", "Pages where people manage their own account"]],
+    ["Sign-in", "key", ["Passwords, magic links and email or SMS codes", "Passkeys, authenticator apps and backup codes", "Google, Microsoft, GitHub, GitLab, LinkedIn, Facebook, X, Auth0, Cognito and any SAML provider", "Sign-up pages and invitations", "Pages where people manage their own account"]],
     ["For your apps", "code", ["OAuth 2.0 and OpenID Connect, with PKCE", "Device sign-in, token exchange and client credentials", "DPoP, PAR and CIBA", "Signed tokens with key rotation", "Webhooks with signatures and retries"]],
     ["Access", "users", ["Roles, permissions and policies", "Your own APIs with their own permissions", "Many companies in one installation, kept apart", "Closing an account ends its sessions everywhere", "A step-up check before sensitive actions"]],
     ["Running it", "terminal", ["One container with everything inside", "PostgreSQL and Redis, nothing else", "Secrets from AWS, Azure, Google Cloud or Vault", "Metrics, traces and health checks", "Updates that keep your data"]]

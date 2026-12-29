@@ -9,7 +9,7 @@
     rpc.auth === "bootstrap" ? "Needs the setup token." : rpc.auth === "infrastructure" ? "Needs no sign-in."
       : rpc.permission ? `Needs a service token with the permission ${rpc.permission}.` : "Needs a service token.",
     rpc.stepUp && "Needs a step-up token.",
-    rpc.actorRequired && "The token must name the user it acts for (on_behalf_of)."
+    rpc.actorRequired && "Needs a user behind the call: exchange the token of the user together with the token of your service."
   ].filter(Boolean));
 </script>
 

@@ -1,66 +1,52 @@
-# Messaging
+# Email and SMS
 
-Messaging covers email and SMS delivery for login, verification, MFA, recovery, invites, and operational identity flows.
+Auth sends invitations, codes, links and notices. For that it needs a service that delivers them. Without one, nothing is sent.
+
+In the console, open **Messaging**. Every tenant can have its own settings. A tenant without them uses those of the first tenant.
 
 ## Email
 
-Email configuration is tenant-scoped with system-tenant fallback. Current runtime delivery uses SMTP. Providers such as SES, Mailgun, SendGrid, Postmark, or Resend can be used through their SMTP relay.
+Auth speaks SMTP, so any mail service works: Amazon SES, Mailgun, SendGrid, Postmark, Resend, Gmail or your own server. Use the SMTP credentials of the service, not its API key.
 
-Email config includes:
-
-| Field | What It Controls |
+| Field | What to enter |
 |---|---|
-| Provider | The SMTP-compatible delivery service used by the tenant. |
-| Host | SMTP server hostname. |
-| Port | SMTP server port. |
-| Username | SMTP authentication username when required. |
-| Password | SMTP authentication secret. |
-| From address | Email address shown as the sender. |
-| From name | Human-readable sender name. |
-| Status | Whether email delivery is active for the tenant. |
+| Host and port | From your mail service, usually port 587 with TLS or 465 with SSL. |
+| Username and password | The SMTP credentials. The password is stored encrypted and never shown again. |
+| From address and name | Who the message comes from. Your mail service must allow this address. |
+| Reply-to | Where answers go. |
+
+So your emails do not land in the spam folder, set up SPF, DKIM and DMARC for your domain. Your mail service explains how.
+
+A mail server inside your own network is blocked at first, because Auth does not connect to private addresses. Allow it with `OUTBOUND_ALLOWED_HOSTS` or `OUTBOUND_ALLOWED_CIDRS` in the [environment](#environment).
 
 ## SMS
 
-SMS configuration is tenant-scoped with system-tenant fallback.
-
-Supported SMS providers:
-
-| Provider | Use Case |
+| Service | What it needs |
 |---|---|
-| `twilio` | SMS delivery through Twilio. |
-| `sns` | SMS delivery through AWS SNS. |
-| `vonage` | SMS delivery through Vonage. |
+| Twilio | Account SID, auth token, and a number |
+| Amazon SNS | Key ID, secret key and region |
+| Vonage | API key, API secret, and a number or name |
 
-SMS config includes:
+Text messages cost money, and some people send thousands of them on your bill. Set the **Daily send limit** of the tenant. `SMS_GLOBAL_DAILY_LIMIT` caps the whole installation as well.
 
-| Field | What It Controls |
+After that, allow SMS as a [second factor](#mfa) if you want it. It is off at first.
+
+## What needs which
+
+| Works only with email | Works only with SMS |
 |---|---|
-| Provider | The SMS delivery service used by the tenant. |
-| Account SID or provider account identifier | Provider account used for delivery. |
-| Auth token | Provider authentication secret. |
-| From number | Sender phone number or configured sender identity. |
-| Status | Whether SMS delivery is active for the tenant. |
+| Invitations | Signing in with a code by SMS |
+| Confirming an email | SMS as second factor |
+| Forgotten password | Confirming a phone number |
+| Signing in with a link | |
+| Notices about the account | |
 
-## Messaging Actions
+## Change the texts
 
-| Action | Purpose |
-|---|---|
-| View email configuration | Shows the tenant's current email provider settings. |
-| View email status | Confirms whether email delivery is configured and active. |
-| Update email configuration | Changes SMTP provider details, sender details, or status. |
-| View SMS configuration | Shows the tenant's current SMS provider settings. |
-| View SMS status | Confirms whether SMS delivery is configured and active. |
-| Update SMS configuration | Changes SMS provider details, sender details, or status. |
+The texts and the look of the messages are under [Branding and templates](#branding).
 
-## Used By
+## Test it
 
-| Flow | Messaging Dependency |
-|---|---|
-| Email verification | Email provider and email template. |
-| Forgot password | Email provider and reset template. |
-| Magic links | Email provider and magic-link template. |
-| Invites | Email provider and invite template. |
-| MFA email OTP | Email provider and OTP template. |
-| SMS login | SMS provider and SMS template. |
-| SMS MFA | SMS provider and SMS template. |
-| CIBA and device-flow notifications | Email or SMS provider depending on tenant configuration. |
+Invite yourself with a second address. If nothing arrives, look at the log of the server: it names the answer of the mail service.
+
+On your own computer, you do not need a mail service. Set `MAINTAINERD_DEV_LOG_OTP=true` and read the codes in the log. Never do this with real users.

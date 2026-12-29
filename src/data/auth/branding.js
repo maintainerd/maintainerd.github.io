@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const publicIdentity = "Public identity API";
 const management = "Internal management API";
@@ -878,50 +879,6 @@ const group = {
     },
     {
       "method": "GET",
-      "path": "/public/branding",
-      "summary": "Read public branding for the request tenant.",
-      "surface": publicIdentity,
-      "details": {
-        "overview": "Returns the active branding for a tenant (or the global system branding when no tenant is specified) so unauthenticated login pages can render the right theme. Only non-sensitive data is exposed: colors, logo, and legal URLs.",
-        "notes": [
-          "Unauthenticated.",
-          "tenant_id is optional; an invalid value is treated as absent.",
-          "Without a tenant the global system default is returned."
-        ],
-        "parameters": [
-          {
-            "name": "tenant_id",
-            "in": "query",
-            "type": "integer",
-            "required": false,
-            "description": "Tenant whose active branding should be returned. Falls back to the global system branding."
-          }
-        ],
-        "headers": publicReadHeaders,
-        "requestBody": emptyBody,
-        "responses": [
-          {
-            "status": "200 OK",
-            "description": "The active branding.",
-            "example": {
-              "success": true,
-              "data": brandingExample,
-              "message": "Branding retrieved successfully"
-            }
-          },
-          {
-            "status": "500 Internal Server Error",
-            "description": "An unexpected service error occurred, or no system default exists.",
-            "example": {
-              "success": false,
-              "error": "Failed to get public branding"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "method": "GET",
       "path": "/public/branding/{branding_id}/logo",
       "summary": "Serve a public branding logo asset.",
       "surface": publicIdentity,
@@ -1518,7 +1475,72 @@ const group = {
           internalErrorResponse
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "POST",
+      "path": "/branding/images",
+      "summary": "Upload a picture for a theme or an application.",
+      "overview": "Stores a logo, tab icon or picture and returns the address to save in a theme, or with PUT /clients/{client_uuid}/logo.",
+      "permission": "branding:create, branding:update, client:create or client:update",
+      "stepUp": true,
+      "notes": [
+        "PNG, JPEG, WebP or GIF, up to 2 MiB.",
+        "A picture that nothing uses after a day is removed."
+      ],
+      "contentType": "multipart/form-data",
+      "bodyType": "Form with a file",
+      "body": "The picture.",
+      "fields": [
+        [
+          "file",
+          "file",
+          true,
+          "The picture itself."
+        ]
+      ],
+      "status": "201 Created",
+      "done": "The picture was stored.",
+      "data": {
+        "url": "https://identity-api.auth.example.com/api/v1/public/branding/images/0198b91f-b129-7ad1-a5b2-37d18ad0e2ec"
+      },
+      "message": "Picture uploaded successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Failed to upload the picture",
+          "The file is too large or not a picture that is allowed."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "GET",
+      "path": "/public/branding/images/{image_id}",
+      "summary": "Show an uploaded picture.",
+      "overview": "Returns the picture itself. Everybody can open it, because sign-in pages show it before anybody is signed in.",
+      "open": true,
+      "parameters": [
+        [
+          "image_id",
+          "uuid",
+          true,
+          "ID of the picture."
+        ]
+      ],
+      "done": "The picture.",
+      "result": "(the picture)",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid picture UUID",
+          "The ID is not valid."
+        ],
+        [
+          "404 Not Found",
+          "Picture not found",
+          "There is no such picture."
+        ]
+      ]
+    })
   ]
 };
 

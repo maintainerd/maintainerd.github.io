@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const management = "Internal management API";
 
@@ -823,7 +824,120 @@ const group = {
       }
     },
 
-    // ──────────────────────────────────────────────────────────────────────────
+    // ──────────────────────────────────────────────────────────────────────────,
+    endpoint({
+      "method": "GET",
+      "path": "/roles/{role_uuid}/policies",
+      "summary": "List the policies attached to a role.",
+      "overview": "Returns the policies that everybody with this role gets, beside the permissions of the role itself.",
+      "permission": "role:read",
+      "parameters": [
+        [
+          "role_uuid",
+          "uuid",
+          true,
+          "Public UUID of the role."
+        ]
+      ],
+      "done": "The policies were returned.",
+      "data": [
+        {
+          "policy_id": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec",
+          "name": "orders-read-only",
+          "description": "Read orders and nothing else.",
+          "version": "v1",
+          "status": "active",
+          "is_system": false,
+          "created_at": "2026-12-30T04:12:00Z",
+          "updated_at": "2026-12-30T04:12:00Z"
+        }
+      ],
+      "message": "Role policies fetched successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid role UUID",
+          "The role UUID is not valid."
+        ],
+        [
+          "404 Not Found",
+          "Role not found",
+          "The role does not exist in the tenant of the caller."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/roles/{role_uuid}/policies/{policy_uuid}",
+      "summary": "Attach a policy to a role.",
+      "overview": "Gives the policy to everybody who has the role.",
+      "permission": "role:permission:create",
+      "stepUp": true,
+      "parameters": [
+        [
+          "role_uuid",
+          "uuid",
+          true,
+          "Public UUID of the role."
+        ],
+        [
+          "policy_uuid",
+          "uuid",
+          true,
+          "Public UUID of the policy."
+        ]
+      ],
+      "done": "The policy was attached.",
+      "message": "Policy attached to role successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid policy UUID",
+          "One of the UUIDs is not valid."
+        ],
+        [
+          "404 Not Found",
+          "Role not found",
+          "The role does not exist in the tenant of the caller."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "DELETE",
+      "path": "/roles/{role_uuid}/policies/{policy_uuid}",
+      "summary": "Detach a policy from a role.",
+      "overview": "Takes the policy away from everybody who has the role.",
+      "permission": "role:permission:delete",
+      "stepUp": true,
+      "parameters": [
+        [
+          "role_uuid",
+          "uuid",
+          true,
+          "Public UUID of the role."
+        ],
+        [
+          "policy_uuid",
+          "uuid",
+          true,
+          "Public UUID of the policy."
+        ]
+      ],
+      "done": "The policy was detached.",
+      "message": "Policy detached from role successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid policy UUID",
+          "One of the UUIDs is not valid."
+        ],
+        [
+          "404 Not Found",
+          "Role not found",
+          "The role does not exist in the tenant of the caller."
+        ]
+      ]
+    })
   ]
 };
 

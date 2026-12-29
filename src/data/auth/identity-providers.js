@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const publicIdentity = "Public identity API";
 const management = "Internal management API";
@@ -969,95 +970,6 @@ const group = {
       }
     },
     {
-      "method": "POST",
-      "path": "/federation/oauth2/callback",
-      "summary": "Exchange an upstream OAuth2 authorization code.",
-      "surface": publicIdentity,
-      "details": {
-        "overview": "Completes an OAuth2 authorization-code flow against an OAuth2-only provider (github, facebook, twitter). It exchanges the code for an upstream access token, fetches the user's profile from the provider's userinfo endpoint, provisions or matches the user, and returns Maintainerd tokens.",
-        "notes": [
-          "Used for OAuth2-only providers that have no OIDC discovery document; OIDC providers use POST /federation/token.",
-          "All four body fields are required.",
-          "redirect_uri must match the value registered with the upstream provider."
-        ],
-        "parameters": [],
-        "headers": publicJsonHeaders,
-        "requestBody": {
-          "type": "JSON object",
-          "description": "OAuth2 code exchange payload.",
-          "fields": [
-            {
-              "name": "provider_identifier",
-              "type": "string",
-              "required": true,
-              "description": "Tenant-scoped identifier of the configured identity provider."
-            },
-            {
-              "name": "code",
-              "type": "string",
-              "required": true,
-              "description": "Authorization code returned by the upstream provider."
-            },
-            {
-              "name": "redirect_uri",
-              "type": "string",
-              "required": true,
-              "description": "The redirect URI registered with the upstream provider for this exchange."
-            },
-            {
-              "name": "client_id",
-              "type": "string",
-              "required": true,
-              "description": "Maintainerd OAuth client identifier scoping the issued tokens."
-            }
-          ],
-          "example": {
-            "provider_identifier": "github-9d1d5b4d",
-            "code": "gho_upstream-code",
-            "redirect_uri": "https://app.example.com/auth/callback",
-            "client_id": "app-web-client"
-          }
-        },
-        "responses": [
-          {
-            "status": "200 OK",
-            "description": "The code was exchanged and Maintainerd tokens were issued.",
-            "example": {
-              "success": true,
-              "data": loginTokenExample,
-              "message": ""
-            }
-          },
-          {
-            "status": "400 Bad Request",
-            "description": "A required body field is missing.",
-            "example": {
-              "success": false,
-              "error": "provider_identifier, code, redirect_uri and client_id are required"
-            }
-          },
-          invalidBodyResponse,
-          {
-            "status": "401 Unauthorized",
-            "description": "The upstream code exchange failed.",
-            "example": {
-              "success": false,
-              "error": "upstream code exchange failed"
-            }
-          },
-          {
-            "status": "404 Not Found",
-            "description": "The provider identifier does not resolve.",
-            "example": {
-              "success": false,
-              "error": "identity provider not found"
-            }
-          },
-          internalErrorResponse
-        ]
-      }
-    },
-    {
       "method": "GET",
       "path": "/federation/hrd",
       "summary": "Discover the correct provider from an email domain.",
@@ -1713,7 +1625,46 @@ const group = {
           internalErrorResponse
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "POST",
+      "path": "/federation/oidc/backchannel-logout/{provider_identifier}",
+      "summary": "Receive a sign-out from an OpenID provider.",
+      "overview": "Register this address as the back-channel logout address at your provider. When somebody signs out there, the sessions here end too.",
+      "open": true,
+      "contentType": "application/x-www-form-urlencoded",
+      "bodyType": "Form",
+      "notes": [
+        "The token is checked with the keys, issuer and client ID of the provider."
+      ],
+      "parameters": [
+        [
+          "provider_identifier",
+          "string",
+          true,
+          "Identifier of the provider in Auth."
+        ]
+      ],
+      "body": "The logout token of the provider.",
+      "fields": [
+        [
+          "logout_token",
+          "string",
+          true,
+          "Signed token that names the session or the user."
+        ]
+      ],
+      "example": "logout_token=eyJ...",
+      "done": "The sessions ended.",
+      "message": "logged out",
+      "errors": [
+        [
+          "400 Bad Request",
+          "invalid_request",
+          "The logout token is not valid."
+        ]
+      ]
+    })
   ]
 };
 

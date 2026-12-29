@@ -1,59 +1,47 @@
-# API Map
+# API map
 
-This section is the bridge from docs to the API reference.
+Auth has three doors. This page tells you which one you need. The [API reference](/services/auth/api/) has the details of every endpoint.
 
-## Public Identity API
+## Public API
 
-- Tenant lookup.
-- Client lookup.
-- Login, logout, refresh token.
-- Registration.
-- Invite registration.
-- Email verification.
-- Forgot and reset password.
-- Magic links.
-- SMS login.
-- MFA self-service and step-up.
-- Account, profile, sessions, devices, settings, data export, and erasure.
-- Federation and linked identities.
-- OAuth and OIDC.
-- Public branding.
+`https://identity-api.auth.example.com`, port 8081. For your apps and for browsers.
 
-## Internal Management API
+| For | Section |
+|---|---|
+| Signing in with OAuth and OpenID Connect | [OAuth 2.0 and OIDC](/services/auth/api/oauth-oidc/) |
+| Signing in and up, passwords, magic links | [Authentication](/services/auth/api/auth/) |
+| Second factors and step-up | [MFA](/services/auth/api/mfa/) |
+| What people change themselves | [Account self-service](/services/auth/api/account-self-service/) |
+| Finding a tenant and its look | [Tenant discovery](/services/auth/api/tenant-discovery/) |
 
-- Setup.
-- Tenants and tenant settings.
-- Users, profiles, devices, consents, sessions, invites, and admin erasure.
-- Identity providers and registration flows.
-- Clients.
-- Services, APIs, permissions, policies, roles, and authorization.
-- Security settings and IP restrictions.
-- Branding, email templates, SMS templates.
-- Email and SMS config.
-- Events, auth events, audit logs, and webhooks.
-- OAuth internal operations.
-- Workload identity federations.
-- Dashboard.
+## Management API
 
-## Management Port
+`https://console-api.auth.example.com`, port 8080. For the console and your own tools. Keep it inside your network.
 
-- Health and readiness.
-- OpenAPI JSON.
-- Prometheus metrics.
+| For | Section |
+|---|---|
+| People | [Users](/services/auth/api/users/), [Invites](/services/auth/api/invites/), [Roles](/services/auth/api/roles/) |
+| Applications | [Applications and clients](/services/auth/api/clients/), [Identity providers](/services/auth/api/identity-providers/), [Registration flows](/services/auth/api/registration-flows/), [Workload identity](/services/auth/api/workload-identity-federation/) |
+| Permissions | [APIs and resources](/services/auth/api/iam/) |
+| Tenants | [Tenants and members](/services/auth/api/tenants-members/), [Settings](/services/auth/api/tenant-settings/) |
+| Rules, look and messages | [Security controls](/services/auth/api/security-controls/), [Branding](/services/auth/api/branding/), [Messaging](/services/auth/api/messaging/) |
+| Logs and events | [Events and webhooks](/services/auth/api/events-webhooks/) |
+| The first start | [Setup](/services/auth/api/setup/) |
 
-## gRPC Runtime API
+You work in the tenant of your token. An administrator of the first tenant reaches another one by putting `/admin/tenants/{tenant_uuid}` in front of the path: `/users` becomes `/admin/tenants/{tenant_uuid}/users`. This works for users, applications, roles, permissions, policies, services and APIs.
 
-- Authorization decisions.
-- OAuth token introspection.
-- User and profile reads for peer services.
-- Service policy bundle reads.
-- Default tenant reads.
+## Management port
 
-## gRPC Control Plane
+Port 8082, for your monitoring only: [health, metrics and the OpenAPI document](/services/auth/api/operations/).
 
-- Setup bootstrap.
-- Tenant and tenant-setting provisioning.
-- Service, API, permission, policy, role, client, and workload identity provisioning.
-- Mixed user/profile write methods when control-plane mode is enabled.
+## gRPC
 
-For endpoint-level request and response details, use the API reference page.
+Port 50051, off until you turn it on. For services: [gRPC](#grpc) and its [reference](/services/auth/grpc/).
+
+## Things that are the same everywhere
+
+- Send the token as `Authorization: Bearer <token>`.
+- Lists take `page`, `limit`, `sort_by` and `sort_order`. With `include_total=false`, big lists answer faster and leave out the total.
+- A successful answer has `success`, `data` and `message`. A failed one has `success`, `error` and often `details` for each field. The OAuth endpoints answer as their standards say.
+- `403` with the code `step_up_required` means: confirm with the second factor and try again.
+- `429` means: too many requests. Wait as long as `Retry-After` says.

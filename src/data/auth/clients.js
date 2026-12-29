@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const publicIdentity = "Public identity API";
 const management = "Internal management API";
@@ -2124,7 +2125,132 @@ const group = {
           internalErrorResponse
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "PUT",
+      "path": "/clients/{client_uuid}/logo",
+      "summary": "Set or remove the logo of an application.",
+      "overview": "The logo is shown when people sign in to this application and when they allow it to use their account.",
+      "permission": "client:update",
+      "stepUp": true,
+      "notes": [
+        "Upload a picture first with POST /branding/images, or use an http(s) address."
+      ],
+      "parameters": [
+        [
+          "client_uuid",
+          "uuid",
+          true,
+          "Public UUID of the client."
+        ]
+      ],
+      "body": "The address of the logo.",
+      "fields": [
+        [
+          "logo_uri",
+          "string",
+          true,
+          "An uploaded picture or an http(s) address. An empty value removes the logo."
+        ]
+      ],
+      "example": {
+        "logo_uri": "https://shop.example.com/logo.png"
+      },
+      "done": "The logo was saved. The answer holds the application.",
+      "data": {
+        "client_id": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec",
+        "name": "shop",
+        "display_name": "Shop",
+        "logo_uri": "https://shop.example.com/logo.png",
+        "status": "active"
+      },
+      "message": "Application logo updated successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid auth client UUID",
+          "The UUID or the address is not valid."
+        ],
+        [
+          "404 Not Found",
+          "Client not found",
+          "The client does not exist in the tenant of the caller."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "PUT",
+      "path": "/clients/{client_uuid}/uris",
+      "summary": "Replace the addresses of an application.",
+      "overview": "Saves all addresses of a type in one step: the ones that stay keep their ID, new ones are added and the rest is removed.",
+      "permission": "client:uri:create, client:uri:update and client:uri:delete",
+      "stepUp": true,
+      "notes": [
+        "A type that you leave out stays as it is. An empty list removes all addresses of that type."
+      ],
+      "parameters": [
+        [
+          "client_uuid",
+          "uuid",
+          true,
+          "Public UUID of the client."
+        ]
+      ],
+      "body": "The addresses for each type.",
+      "fields": [
+        [
+          "redirect_uri",
+          "string[]",
+          false,
+          "Where people return to after they sign in."
+        ],
+        [
+          "logout_uri",
+          "string[]",
+          false,
+          "Where people return to after they sign out."
+        ],
+        [
+          "cors_origin_uri",
+          "string[]",
+          false,
+          "Origins of browser apps that may call the public API."
+        ]
+      ],
+      "example": {
+        "redirect_uri": [
+          "https://shop.example.com/callback"
+        ],
+        "logout_uri": [
+          "https://shop.example.com"
+        ]
+      },
+      "done": "The addresses were saved. The answer holds all of them.",
+      "data": {
+        "uris": [
+          {
+            "uri_id": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec",
+            "uri": "https://shop.example.com/callback",
+            "type": "redirect-uri",
+            "created_at": "2026-12-30T04:12:00Z",
+            "updated_at": "2026-12-30T04:12:00Z"
+          }
+        ]
+      },
+      "message": "URIs saved successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid auth client UUID",
+          "The UUID or one of the addresses is not valid."
+        ],
+        [
+          "404 Not Found",
+          "Client not found",
+          "The client does not exist in the tenant of the caller."
+        ]
+      ]
+    })
   ]
 };
 

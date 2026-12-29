@@ -13,7 +13,7 @@ export const grpcOverview = [
       [
         "Bootstrap",
         "x-setup-token metadata",
-        "All SetupService RPCs authenticate with the pre-shared SETUP_BOOTSTRAP_TOKEN sent as the x-setup-token metadata key — no accounts exist at first boot. The token is compared in constant time, rate limited, and the setup service locks every bootstrap RPC once the system tenant is active."
+        "All calls of the setup service use the token from SETUP_BOOTSTRAP_TOKEN, sent as x-setup-token metadata, because no accounts exist at the first start. Setup is locked for good once the system tenant is active."
       ],
       [
         "Service tokens",
@@ -33,12 +33,12 @@ export const grpcOverview = [
       [
         "Step-up",
         "acr=2",
-        "Dangerous mutations (secret access, tenant deletion, user status changes, and similar) additionally require a step-up token carrying an elevated acr claim."
+        "Dangerous changes (client secrets, deleting a tenant, the status of a user and similar) need a token with a raised acr claim. Most other changes need it only when a user is behind the call."
       ],
       [
-        "On-behalf-of",
-        "on_behalf_of claim",
-        "RPCs that mutate state on behalf of a human require the token to carry the acting user's UUID in the on_behalf_of claim. The actor is both the audit attribution and the subject of the membership and escalation guards, and it must live in the token's own tenant."
+        "Acting for a user",
+        "Token exchange (RFC 8693)",
+        "Calls that need a person behind them, such as deleting a tenant or a role, take a delegated token: exchange the user's token together with the token of your service. The user must be active, live in the tenant of the caller and have the permission too. The old on_behalf_of claim is no longer read."
       ],
       [
         "Instance split",
@@ -48,7 +48,7 @@ export const grpcOverview = [
       [
         "Rate limits",
         "600 req/min",
-        "Per-principal rate limiting (600 requests per minute by default) applies after authentication; throttled callers receive ResourceExhausted."
+        "Calls are counted for each caller, 600 a minute unless GRPC_RATE_LIMIT_PER_MINUTE says otherwise. Too many calls end in ResourceExhausted."
       ]
     ]
   },
@@ -65,7 +65,7 @@ export const grpcOverview = [
       [
         "PermissionDenied",
         "7",
-        "The caller's policy bundle does not allow the mapped permission, the method is unclassified, or a boundary check (tenant, instance role, on-behalf-of) failed."
+        "The caller's policy bundle does not allow the mapped permission, the method is unclassified, or a boundary check (tenant, instance role, acting for a user) failed."
       ],
       [
         "InvalidArgument",
@@ -91,6 +91,21 @@ export const grpcOverview = [
         "ResourceExhausted",
         "8",
         "Rate limit exceeded; RetryInfo carries the backoff delay."
+      ],
+      [
+        "Unavailable",
+        "14",
+        "Something that Auth depends on, such as the database, cannot be reached."
+      ],
+      [
+        "DeadlineExceeded",
+        "4",
+        "The call took too long."
+      ],
+      [
+        "Aborted",
+        "10",
+        "A create with the same request_id is still running."
       ],
       [
         "Internal",

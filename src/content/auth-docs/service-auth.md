@@ -1,26 +1,45 @@
-# Service Auth
+# Service authorization
 
-Service authorization is the runtime path for Maintainerd services and external workloads that need central policy decisions.
+When one of your services calls another, no person is there to sign in. The service signs in as itself, and Auth decides what it may do.
 
-## Integration Paths
+## Give a service its identity
 
-- Fetch a service policy bundle from `/services/me/policy-bundle`.
-- Call `/authorize/` for an authorization decision.
-- Use JWT-authenticated service identity.
-- Use gRPC authorization for protected service methods when gRPC is enabled.
+1. In the console, create the [service](#resources), for example `orders`.
+2. Create an application of the type **machine-to-machine** and link it to the service. Only this type can be linked, and only to an active service of the same tenant.
+3. Attach a [policy](#policies) to the service.
+4. The service asks for a token with its own credentials:
 
-For a complete application API onboarding path, use the Protect an API workflow.
+```bash
+curl -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d grant_type=client_credentials \
+  -d audience=https://api.example.com/billing \
+  https://identity-api.auth.example.com/api/v1/oauth/token
+```
 
-## Policy Bundles
+The token says `sub_type: service` and names the service in `svc`. A service without a secret, such as a pod in Kubernetes, can use [workload identity](#workload-identity) instead.
 
-Policy bundles let services cache authorization rules locally. `ETag` and `304 Not Modified` support reduce unnecessary transfers.
+## Ask Auth for a decision
 
-## Authorization Endpoint
+Send the action and the resource. Who is asking comes from the token, so nobody can ask in the name of another service.
 
-The authorization endpoint evaluates a service request against Auth's policy model.
+```bash
+curl -X POST https://console-api.auth.example.com/api/v1/authorize/ \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"action": "orders:read", "resource": "mrn:orders:acme:*:*"}'
+```
 
-## Operational Guidance
+The answer says yes or no, which statements decided, and which version of the rules was used.
 
-- Treat service authorization as a runtime dependency.
-- Cache policy bundles with their ETag.
-- Emit service-side decision logs with Auth trace identifiers when available.
+To ask about somebody else, add `principal` and `principal_type` (`user` or `service`). The policy of your service must allow `policy:decision:query` for that.
+
+## Or decide yourself
+
+A service that decides very often can fetch its policies and decide without a call each time.
+
+1. Get `/services/me/policy-bundle` when you start. You always get your own policies, never those of another service.
+2. Ask again every 30 seconds and send the `ETag` you have. Without a change, the answer is `304 Not Modified` and has no body.
+3. If Auth cannot be reached for a moment, keep using the last policies.
+
+To hear about a change at once, subscribe a [webhook](#events-webhooks) to `iam.policy.updated`, `iam.service.policy.assigned` and `iam.service.policy.removed`, and fetch the policies when one arrives.
+
+Both calls are on the private API. With [gRPC](#grpc) switched on, `Authorize` and `GetMyPolicyBundle` do the same.
