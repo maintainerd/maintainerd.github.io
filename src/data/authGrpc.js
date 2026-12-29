@@ -10292,6 +10292,4 @@ export const grpcGroupNav = [
 
 export const grpcRpcCount = grpcGroupNav.reduce((total, group) => total + group.rpcCount, 0);
 
-export const defaultGrpcGroupSlug = grpcGroupNav[0]?.slug || null;
 
-export const findGrpcGroupNav = (slug) => grpcGroupNav.find((group) => group.slug === slug) || grpcGroupNav[0] || null;

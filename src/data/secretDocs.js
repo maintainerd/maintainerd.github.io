@@ -24,11 +24,3 @@ export const docsGroups = [
   }
 ];
 
-export const docsSections = docsGroups.flatMap((group) =>
-  group.sections.map(([slug, title]) => ({
-    slug,
-    title
-  }))
-);
-
-export const findDocSection = (slug) => docsSections.find((section) => section.slug === slug);

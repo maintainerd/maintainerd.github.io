@@ -1,123 +1,172 @@
 <script>
-  import ButtonLink from "@/components/ui/ButtonLink.svelte";
-  import ServiceCard from "@/components/ui/ServiceCard.svelte";
-  import { maintainerdServices } from "@/data/services.js";
+  import Art from "@/components/Art.svelte";
+  import AuthScreens from "@/components/AuthScreens.svelte";
+  import Icon from "@/components/Icon.svelte";
+  import Mark from "@/components/Mark.svelte";
+  import SetupCode from "@/components/SetupCode.svelte";
+  import Status from "@/components/Status.svelte";
+  import Tile from "@/components/Tile.svelte";
+  import { auth, findProduct, homeDevelopers, homeOrganization, productHref } from "@/data/products.js";
+
+  const layers = ["Your code", "Building it", "How it runs", "Operating system", "Creating the machine"];
+  const ways = ["App platform", "Docker", "Kubernetes", "Virtual machines"];
+  const hosts = [["on-premise", "Your own servers"], ["aws", "AWS"], ["azure", "Azure"], ["gcp", "Google Cloud"]];
+  const values = [
+    ["Free and open source", "Every product is under the Apache 2.0 license. Read the code, change it, run it at work."],
+    ["Your data stays with you", "You hold the servers, the database and the keys. Nobody else has to be trusted with them."],
+    ["Take one, or take all", "Each product works alone. Add the next one when you need it, and they share the same sign-in."]
+  ];
+  const today = [
+    ["ready", "Ready to use", [["shield", "Auth"]]],
+    ["building", "In development", [["lock", "Secret"], ["layers", "Core"]]],
+    ["planned", "Next", [["container", "Docker"], ["rocket", "App platform"]]],
+    ["planned", "Later", [["server", "Virtual machines"], ["folder", "Office apps"]]]
+  ];
+  const features = [
+    "OAuth 2.0 and OpenID Connect for your apps", "Passkeys, authenticator apps and backup codes",
+    "Sign-in with Google, Microsoft, GitHub or SAML", "Your own logo and colors on every page"
+  ];
 </script>
 
-<svelte:head>
-  <title>Maintainerd | Open-source cloud platform</title>
-  <meta
-    name="description"
-    content="Maintainerd is an open-source cloud platform: self-hostable services for identity, storage, messaging, databases, jobs, observability, billing, and more."
-  />
-  <link rel="canonical" href="https://maintainerd.github.io/" />
-</svelte:head>
+{#snippet product(slug)}
+  {@const item = findProduct(slug)}
+  <a class="prod" href={productHref(slug)}>
+    <Tile icon={item.icon} />
+    <div><h4 class="h3 s">{item.name}</h4><p class="mute small">{item.home}</p></div>
+  </a>
+{/snippet}
 
-<main>
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <p class="eyebrow">Open-source · self-hostable</p>
-        <h1>The cloud platform you run and own.</h1>
-        <p class="lede">
-          Maintainerd is an open-source suite of the product and platform services teams rebuild for every
-          app — identity, storage, messaging, databases, and more — packaged so you can run and own them
-          yourself. Bring your own infrastructure and Maintainerd gives you the services that sit on top.
-        </p>
-        <div class="hero-actions">
-          <ButtonLink href="/services/" variant="primary">Browse services</ButtonLink>
-          <ButtonLink href="https://github.com/maintainerd" external>GitHub</ButtonLink>
+<section class="dark">
+  <div class="wrap split intro">
+    <div class="col" style:--gap="26px">
+      <h1 class="h1">The open source cloud you own.</h1>
+      <p class="lede">Run your apps, servers and databases. Give your team mail, chat, calls and documents behind one <span class="nb">sign-in</span>. All of it on machines you control, and free.</p>
+      <div class="acts"><a class="btn p" href="/services/auth/">Start with Auth</a><a class="btn" href="/services/">See all products</a></div>
+      <p class="mute small">Maintainerd Auth is ready to use today. The other products are being built in the open. <a class="link" href="/roadmap/">See the roadmap</a></p>
+    </div>
+    <Art shape="cloud" connected label="The Maintainerd cloud, connected to apps, containers, servers and databases on one side, and to mail, chat, calls and documents on the other" />
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap col" style:--gap="48px">
+    <div class="col narrow">
+      <h2 class="h2">One platform for your developers, and for your whole team.</h2>
+      <p class="lede">Cloud providers sell you servers. Office suites sell you apps. Maintainerd brings both together, behind one sign-in and on your own infrastructure.</p>
+    </div>
+    <div class="card half col">
+      <div class="top"><div><h3 class="h3 l">For developers</h3><p class="mute">Push code and let the platform run it, or take the wheel yourself.</p></div><Status status="planned" /></div>
+      <div class="g3" style:--gap="28px">{#each homeDevelopers as slug}{@render product(slug)}{/each}</div>
+      <a class="link" href="/services/">All developer products <Icon name="arrow" size={18} /></a>
+    </div>
+    <div class="card half col soft">
+      <div class="top"><div><h3 class="h3 l">For your organization</h3><p class="mute">The apps a team opens every day: mail, meetings, documents and more.</p></div><Status status="planned" /></div>
+      <div class="g4" style:--gap="28px">{#each homeOrganization as slug}{@render product(slug)}{/each}</div>
+      <a class="door" href="/services/auth/">
+        <Mark shape="shield" size={28} />
+        <span><b>One sign-in opens them all.</b> <span class="mute">Auth already does this for your apps today.</span></span>
+        <Status status="ready" />
+      </a>
+      <a class="link" href="/services/#organization">All apps for your organization <Icon name="arrow" size={18} /></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style:padding-top="0">
+  <div class="wrap col" style:--gap="40px">
+    <div class="col narrow">
+      <h2 class="h2">You decide how much to manage.</h2>
+      <p class="lede">Hand over everything but your code, or keep the whole server to yourself. You can mix all four in one project.</p>
+    </div>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Who takes care of what">
+      <table class="how">
+        <thead><tr><td></td>{#each ways as way}<th scope="col">{way}</th>{/each}</tr></thead>
+        <tbody>
+          {#each layers as layer, i}
+            <tr><th scope="row">{layer}</th>{#each ways as _, j}<td class:you={i <= j}>{i <= j ? "You" : "Maintainerd"}</td>{/each}</tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+    <p class="mute small">This is the plan for the platform. None of the four is released yet. <a class="link" href="/roadmap/">See what comes first</a></p>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap sec split" style:--second="1.35fr">
+    <div class="col" style:--gap="24px">
+      <div class="prod mid"><Mark shape="shield" size={42} /><Status status="ready">Ready to use, v{auth.version}</Status></div>
+      <h2 class="h2">Start with Auth.</h2>
+      <p class="lede">Sign-in, users and permissions for all your apps, in one container. It works on its own, so you can use it today.</p>
+      <ul class="col" style:--gap="12px">{#each features as feature}<li class="tick"><Icon name="check" size={20} />{feature}</li>{/each}</ul>
+      <div class="acts"><a class="btn p" href="/services/auth/">Explore Auth</a><a class="btn" href="/services/auth/docs/">Read the docs</a></div>
+    </div>
+    <AuthScreens />
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap col" style:--gap="56px">
+    <div class="split">
+      <div class="col">
+        <h2 class="h2">Your machines, wherever they are.</h2>
+        <p class="lede">A server under the desk, a rack in your office, or an account at a big cloud. Learn Maintainerd once and take it with you when you move.</p>
+      </div>
+      <ul class="g2" style:--gap="14px">
+        {#each hosts as [logo, name]}<li class="card host"><img src={`/assets/logos/${logo}.svg`} alt="" width="34" height="34" />{name}</li>{/each}
+      </ul>
+    </div>
+    <div class="g3 values" style:--gap="40px">
+      {#each values as [title, text]}<div class="col" style:--gap="8px"><h3 class="h3">{title}</h3><p class="mute">{text}</p></div>{/each}
+    </div>
+  </div>
+</section>
+
+<section class="sec gray">
+  <div class="wrap col" style:--gap="40px">
+    <div class="top end"><h2 class="h2">Where we are today.</h2><a class="link" href="/roadmap/">Full roadmap <Icon name="arrow" size={18} /></a></div>
+    <div class="g4">
+      {#each today as [status, label, items]}
+        <div class="card col">
+          <Status {status}>{label}</Status>
+          {#each items as [icon, name]}<div class="prod mid"><Tile {icon} /><h3 class="h3">{name}</h3></div>{/each}
         </div>
-      </div>
+      {/each}
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section">
-    <p class="eyebrow">One platform, any infrastructure</p>
-    <h2>You learn Maintainerd. It handles the rest.</h2>
-    <p class="section-lede">
-      Teams juggle a different playbook for every provider. Maintainerd sits in the middle — you build
-      against one platform, and it runs on whatever infrastructure you bring.
-    </p>
-    <div class="flow-diagram">
-      <svg viewBox="0 0 896 380" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Developers and ops interact with Maintainerd, which runs on any infrastructure: on-premise, AWS, Azure, GCP, and more.">
-        <defs>
-          <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </marker>
-          <marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--line-strong)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </marker>
-        </defs>
-
-        <rect x="10" y="8" width="876" height="364" rx="18" fill="none" stroke="var(--line-strong)" stroke-width="1.25" stroke-dasharray="6 6"/>
-
-        <path d="M450 185 C575 185 575 53 672 53"   fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#ahg)"/>
-        <path d="M450 185 C575 185 575 119 672 119" fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#ahg)"/>
-        <path d="M450 185 C590 185 590 185 672 185" fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#ahg)"/>
-        <path d="M450 185 C575 185 575 251 672 251" fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#ahg)"/>
-        <path d="M450 185 C575 185 575 317 672 317" fill="none" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#ahg)"/>
-
-        <line x1="123" y1="185" x2="370" y2="185" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#ahb)"/>
-        <text x="246" y="176" text-anchor="middle" font-size="12" fill="var(--muted)">build &amp; deploy</text>
-
-        <circle cx="95" cy="185" r="28" fill="var(--blue-tint)" stroke="var(--blue)" stroke-width="1.5"/>
-        <circle cx="95" cy="180" r="6" fill="var(--blue)"/>
-        <path d="M84 197 c0 -9 22 -9 22 0 z" fill="var(--blue)"/>
-        <text x="95" y="231" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Developers &amp; Ops</text>
-
-        <circle cx="410" cy="185" r="40" fill="var(--blue)"/>
-        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4C9.11 4 6.6 5.64 5.35 8.04C2.34 8.36 0 10.91 0 14C0 17.31 2.69 20 6 20H19C21.76 20 24 17.76 24 15C24 12.36 21.95 10.22 19.35 10.04Z" fill="#ffffff" transform="translate(410 184) scale(1.5) translate(-12 -12)"/>
-        <text x="410" y="243" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Maintainerd</text>
-
-        <circle cx="700" cy="53" r="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.25"/>
-        <image href="/assets/logos/on-premise.svg" x="685" y="38" width="30" height="30"/>
-        <text x="740" y="58" text-anchor="start" font-size="16" font-weight="500" fill="var(--ink)">On-premise</text>
-        <circle cx="700" cy="119" r="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.25"/>
-        <image href="/assets/logos/aws.svg" x="685" y="104" width="30" height="30"/>
-        <text x="740" y="124" text-anchor="start" font-size="16" font-weight="500" fill="var(--ink)">AWS</text>
-        <circle cx="700" cy="185" r="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.25"/>
-        <image href="/assets/logos/azure.svg" x="685" y="170" width="30" height="30"/>
-        <text x="740" y="190" text-anchor="start" font-size="16" font-weight="500" fill="var(--ink)">Azure</text>
-        <circle cx="700" cy="251" r="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.25"/>
-        <image href="/assets/logos/gcp.svg" x="685" y="236" width="30" height="30"/>
-        <text x="740" y="256" text-anchor="start" font-size="16" font-weight="500" fill="var(--ink)">GCP</text>
-        <circle cx="700" cy="317" r="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.25" stroke-dasharray="5 5"/>
-        <g stroke="var(--faint)" stroke-width="2.6" stroke-linecap="round"><line x1="692" y1="317" x2="708" y2="317"/><line x1="700" y1="309" x2="700" y2="325"/></g>
-        <text x="740" y="322" text-anchor="start" font-size="16" font-weight="500" fill="var(--muted)">and many more</text>
-      </svg>
+<section class="dark">
+  <div class="wrap sec split" style:--second="1.15fr">
+    <div class="col" style:--gap="20px">
+      <h2 class="h2">Try it on your computer.</h2>
+      <p class="lede">You need Docker and a few minutes. The script sets up Auth, its database and a local address for you.</p>
+      <div class="acts"><a class="btn p" href="/services/auth/docs/quickstart/">Open the quick start</a><a class="btn" href="https://github.com/maintainerd">GitHub</a></div>
     </div>
-  </section>
+    <SetupCode />
+  </div>
+</section>
 
-  <section class="band">
-    <div class="section" id="services" style="padding-top:64px;padding-bottom:64px">
-      <p class="eyebrow">Service catalog</p>
-      <h2>Everything, in one place.</h2>
-      <p class="section-lede">Independent services that stand alone or connect through Core. Browse the catalog to see what is available and what is planned.</p>
-      <div class="service-grid">
-        {#each maintainerdServices as service}
-          <ServiceCard {service} href={service.href || `/services/${service.slug}/`} />
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="two-col">
-      <div>
-        <p class="eyebrow">How it works</p>
-        <h2>Maintainerd runs the platform. You bring the infrastructure.</h2>
-        <p class="section-lede">
-          Maintainerd is the software that turns infrastructure into a complete cloud platform. Point it at
-          whatever you run — on-premise, your own servers, or any cloud provider — and it gives you the
-          services to build and operate on top. Same platform, anywhere you host it.
-        </p>
-      </div>
-      <div class="compact-grid" style="grid-template-columns:1fr">
-        <article class="capability"><h3>Standalone first</h3><p>Adopt only what you need. Each service runs on its own.</p></article>
-        <article class="capability"><h3>Self-hostable</h3><p>You keep the runtime, the data, and the keys. Apache-2.0, no lock-in.</p></article>
-        <article class="capability"><h3>Ecosystem-ready</h3><p>Connect services through a shared control plane when you want one.</p></article>
-      </div>
-    </div>
-  </section>
-</main>
+<style>
+  .intro { --second: 1.08fr; gap: 40px; padding-block: 72px 88px; }
+  .half { --gap: 32px; padding: 36px; }
+  .half + .half { margin-top: -24px; }
+  .soft { background: var(--page); }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .top.end { align-items: flex-end; }
+  .top > div { flex: 1 1 260px; display: grid; gap: 6px; }
+  .door { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .door:hover { border-color: #b3bdca; }
+  .door > span:not(:global(.tag)) { flex: 1 1 260px; }
+  .how { width: 100%; min-width: 820px; border-collapse: separate; border-spacing: 0 6px; font-size: 15px; text-align: left; }
+  .how :is(th, td) { padding: 15px 18px; }
+  .how th[scope="col"] { font-size: 17px; font-weight: 600; }
+  .how th[scope="row"] { width: 21%; font-weight: 600; }
+  .how tbody td { border-left: 6px solid #fff; background: #1e40af; color: #fff; font-weight: 500; }
+  .how tbody td.you { background: var(--tint); color: var(--blue-text); font-weight: 600; }
+  .host { display: flex; align-items: center; gap: 16px; padding: 20px 22px; font-weight: 600; }
+  .host img { width: 34px; height: 34px; object-fit: contain; }
+  .values { padding-top: 48px; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .half { padding: 24px 22px; } .intro { padding-block: 48px 40px; } }
+</style>

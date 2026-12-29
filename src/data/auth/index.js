@@ -171,17 +171,6 @@ const apiGroupLoaders = {
 
 export const apiEndpointCount = apiGroupNav.reduce((total, group) => total + group.endpointCount, 0);
 
-export const defaultApiGroupSlug = apiGroupNav[0]?.slug || null;
 
-export const findApiGroupNav = (slug) => apiGroupNav.find((group) => group.slug === slug) || apiGroupNav[0] || null;
 
-export const loadApiGroup = async (slug) => {
-  const target = findApiGroupNav(slug);
-
-  if (!target) {
-    return null;
-  }
-
-  const module = await apiGroupLoaders[target.slug]();
-  return module.default;
-};
+export const loadApiGroup = async (slug) => (await apiGroupLoaders[slug]()).default;

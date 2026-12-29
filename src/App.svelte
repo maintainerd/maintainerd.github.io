@@ -1,90 +1,43 @@
 <script>
-  import { links, Route, Router } from "svelte-routing";
-  import Footer from "@/components/layout/Footer.svelte";
-  import Header from "@/components/layout/Header.svelte";
-  import AboutPage from "@/pages/About.svelte";
-  import AuthApiPage from "@/pages/services/AuthApi.svelte";
-  import AuthDocsPage from "@/pages/services/AuthDocs.svelte";
-  import AuthGrpcPage from "@/pages/services/AuthGrpc.svelte";
-  import CommunityPage from "@/pages/Community.svelte";
-  import HomePage from "@/pages/Home.svelte";
-  import NotFoundPage from "@/pages/NotFound.svelte";
-  import SecretDocsPage from "@/pages/services/SecretDocs.svelte";
-  import ServiceDetailPage from "@/pages/services/ServiceDetail.svelte";
-  import ServicesPage from "@/pages/services/Services.svelte";
-  import { findService } from "@/data/services.js";
+  import Footer from "@/components/Footer.svelte";
+  import Header from "@/components/Header.svelte";
+  import SearchDialog from "@/components/SearchDialog.svelte";
+  import { views } from "@/pages/index.js";
 
-  const normalizePath = (path) => {
-    if (!path || path === "/") return "/";
-    return path.endsWith("/") ? path : `${path}/`;
-  };
+  let { page } = $props();
+  const View = $derived(views[page.view]);
+  let searchOpen = $state(false);
 
-  const serviceForPath = (path) => {
-    const serviceMatch = normalizePath(path).match(/^\/services\/([^/]+)\/$/);
-    return serviceMatch ? findService(serviceMatch[1]) : null;
-  };
+  // Buttons that copy the code beside them: the guides are plain HTML, so one listener serves all.
+  async function copy(event) {
+    const button = event.target.closest?.("[data-copy]");
+    if (!button) return;
+    const code = button.parentElement.querySelector("pre")?.textContent.trim() ?? "";
+    let label = "Copied";
+    try { await navigator.clipboard.writeText(code); } catch { label = "Press Ctrl C"; }
+    button.textContent = label;
+    setTimeout(() => (button.textContent = "Copy"), 1600);
+  }
 
-  const serviceForHeaderPath = (path) => {
-    const serviceMatch = normalizePath(path).match(/^\/services\/([^/]+)(?:\/|$)/);
-    return serviceMatch ? findService(serviceMatch[1]) : null;
-  };
-
-  const isKnownPath = (path) => {
-    const currentPath = normalizePath(path);
-    return (
-      currentPath === "/" ||
-      currentPath === "/services/" ||
-      currentPath === "/community/" ||
-      currentPath === "/about/" ||
-      currentPath === "/services/auth/docs/" ||
-      currentPath === "/services/auth/api/" ||
-      currentPath === "/services/auth/grpc/" ||
-      currentPath === "/services/secret/docs/" ||
-      Boolean(serviceForPath(currentPath))
-    );
-  };
+  function shortcut(event) {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable;
+    if ((event.key === "k" && (event.ctrlKey || event.metaKey)) || (event.key === "/" && !typing)) {
+      event.preventDefault();
+      searchOpen = true;
+    }
+  }
 </script>
 
-<Router let:location>
-  <div class="site-shell" use:links>
-    <Header pathname={normalizePath(location.pathname)} service={serviceForHeaderPath(location.pathname)} />
-    <Route path="/">
-      <HomePage />
-    </Route>
-    <Route path="/services">
-      <ServicesPage />
-    </Route>
-    <Route path="/community">
-      <CommunityPage />
-    </Route>
-    <Route path="/about">
-      <AboutPage />
-    </Route>
-    <Route path="/services/auth/docs">
-      <AuthDocsPage hash={location.hash} />
-    </Route>
-    <Route path="/services/auth/api">
-      <AuthApiPage />
-    </Route>
-    <Route path="/services/auth/grpc">
-      <AuthGrpcPage />
-    </Route>
-    <Route path="/services/secret/docs">
-      <SecretDocsPage hash={location.hash} />
-    </Route>
-    <Route path="/services/:slug" let:params>
-      {@const matchedService = findService(params.slug)}
-      {#if matchedService}
-        <ServiceDetailPage service={matchedService} />
-      {:else}
-        <NotFoundPage />
-      {/if}
-    </Route>
-    <Route>
-      <NotFoundPage />
-    </Route>
-    {#if isKnownPath(location.pathname)}
-      <Footer />
-    {/if}
-  </div>
-</Router>
+<svelte:window onkeydown={shortcut} />
+
+<div class="site" onclickcapture={copy} role="presentation">
+  <a class="skip" href="#main">Skip to the content</a>
+  <Header path={page.path} onsearch={() => (searchOpen = true)} />
+  <main id="main" tabindex="-1">
+    {#key page.path}
+      <View {...page.props} onsearch={() => (searchOpen = true)} />
+    {/key}
+  </main>
+  <Footer />
+  {#if searchOpen}<SearchDialog onclose={() => (searchOpen = false)} />{/if}
+</div>

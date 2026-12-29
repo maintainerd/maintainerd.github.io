@@ -1,86 +1,56 @@
 <script>
-  import PageHero from "@/components/ui/PageHero.svelte";
+  import Closing from "@/components/Closing.svelte";
+  import Icon from "@/components/Icon.svelte";
+  import PageHead from "@/components/PageHead.svelte";
+  import Tile from "@/components/Tile.svelte";
+  const values = [
+    ["code", "Open, all of it", "Apache 2.0 for every product. You can read, change and run it."],
+    ["building", "Yours", "The servers, the data and the keys belong to you."],
+    ["plug", "No all or nothing", "Use one product alone, or connect them all."],
+    ["check", "Honest", "We say what is ready, what was tested, and what is missing."]
+  ];
 </script>
 
-<svelte:head>
-  <title>About | Maintainerd</title>
-  <meta name="description" content="Maintainerd's mission: a complete, open-source cloud platform you run and own — on-premise or on any infrastructure you already have." />
-  <link rel="canonical" href="https://maintainerd.github.io/about/" />
-</svelte:head>
+<PageHead title="Own your cloud. Don't rent it." text="Maintainerd is an open source cloud that anyone can run: a platform for developers, and everyday apps for the people they work with." />
 
-<main>
-  <PageHero
-    title="About Maintainerd"
-    lede="A complete, open-source cloud platform you run and own — on your own hardware, or on any infrastructure you already have."
-    breadcrumbs={[{ href: "/", label: "Maintainerd" }, { label: "About" }]}
-  />
-
-  <section class="section">
-    <div class="two-col">
-      <div>
-        <p class="eyebrow">Our mission</p>
-        <h2>Own your platform. Don't rent it.</h2>
-        <p class="section-lede">
-          Most teams assemble their stack from a dozen managed services, watch the bill climb every month, and
-          get locked into a single provider to run anything seriously. Maintainerd exists to change that.
-        </p>
-        <p class="section-lede">
-          It's a complete suite of the product and platform services teams rebuild for every app — identity,
-          storage, databases, messaging, CI/CD, and more — packaged so you can run and own them yourself. You
-          bring the infrastructure; Maintainerd is the software that turns it into a full cloud platform.
-        </p>
-      </div>
-      <div class="compact-grid" style="grid-template-columns:1fr">
-        <article class="capability"><h3>Own it, not rent it</h3><p>Self-host the whole stack. You keep the runtime, the data, and the keys.</p></article>
-        <article class="capability"><h3>Runs anywhere</h3><p>On-premise, your own servers, or any cloud provider — the same platform, everywhere.</p></article>
-        <article class="capability"><h3>Open source</h3><p>Inspect it, extend it, send a PR. Apache-2.0, no lock-in.</p></article>
-      </div>
+<section class="sec">
+  <div class="wrap split top" style:--second="1.4fr">
+    <h2 class="h2">Why we are building it.</h2>
+    <div class="col story">
+      <p>Most teams put their work together from a dozen paid services. Every service has its own bill, its own accounts and its own idea of where your data lives.</p>
+      <p>Big companies solved this for themselves. They have one cloud for developers and one set of apps for everyone, behind the same sign-in. We want everybody to have that, on machines they own, for free.</p>
+      <p>We start with sign-in, because every other product needs it.</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="band">
-    <div class="section" style="padding-top:60px;padding-bottom:60px">
-      <p class="eyebrow">What we're building toward</p>
-      <h2>A cloud platform you never outgrow.</h2>
-      <p class="section-lede">
-        Maintainerd starts with identity and grows service by service — object storage, databases, CI/CD, and
-        beyond — until you can run a real platform without depending on a big-name cloud provider, and without
-        the headache of wiring it all together yourself. Learn one platform, and let Maintainerd handle the rest.
-      </p>
-      <div class="feature-links">
-        <a href="/services/">Browse the roadmap</a>
-        <a href="https://github.com/maintainerd" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </div>
+<section class="sec gray">
+  <div class="wrap col" style:--gap="44px">
+    <h2 class="h2">What we hold on to.</h2>
+    <div class="g4" style:--gap="36px 32px">
+      {#each values as [icon, title, text]}<div class="col" style:--gap="14px"><Tile {icon} large /><h3 class="h3">{title}</h3><p class="mute">{text}</p></div>{/each}
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section">
-    <div class="two-col">
-      <div>
-        <p class="eyebrow">Where it is today</p>
-        <h2>Auth is live. More is on the way.</h2>
-        <p class="section-lede">
-          <strong>maintainerd-auth</strong> (v0.1.0) is available now — a full OAuth 2.0 / OpenID Connect
-          provider with MFA, SAML federation, and multi-tenancy, self-hostable in a single container. M9d-Core
-          and the runtime providers (Docker, Kubernetes, database, storage, and more) come next.
-        </p>
-        <div class="feature-links">
-          <a href="/services/auth/docs/">Auth docs</a>
-          <a href="https://hub.docker.com/r/xreyc/maintainerd-auth" target="_blank" rel="noopener noreferrer">Docker Hub</a>
-        </div>
-      </div>
-      <article class="callout">
-        <p class="eyebrow">Founder</p>
-        <h3>Reyco Seguma</h3>
-        <p>
-          I started Maintainerd because I wanted a complete cloud platform I could host anywhere and truly
-          own — without the ballooning bills or the lock-in. It's early, open source, and built in the open.
-          Feedback and contributions are always welcome.
-        </p>
-        <div class="feature-links">
-          <a href="https://github.com/xreyc" target="_blank" rel="noopener noreferrer">@xreyc on GitHub</a>
-        </div>
-      </article>
-    </div>
-  </section>
-</main>
+<section class="sec">
+  <div class="wrap split top" style:--second="1.4fr">
+    <h2 class="h2">Who is behind it.</h2>
+    <figure class="card col">
+      <figcaption><span class="face" aria-hidden="true">RS</span><span><b class="h3">Reyco Seguma</b><span class="mute block">Founder</span></span></figcaption>
+      <blockquote>"I started Maintainerd because I wanted a complete cloud platform I could host anywhere and truly own, without the ballooning bills or the lock-in. It's early, open source, and built in the open."</blockquote>
+      <a class="link" href="https://github.com/xreyc">@xreyc on GitHub <Icon name="arrow" size={18} /></a>
+    </figure>
+  </div>
+</section>
+
+<Closing title="Build it with us." text="Run Auth, tell us what breaks, or ask for the product you need." actions={[["Get involved", "/community/"], ["See the roadmap", "/roadmap/"]]} />
+
+<style>
+  .story { --gap: 20px; font-size: 20px; line-height: 1.6; }
+  .card { --gap: 20px; padding: 36px; }
+  figcaption { display: flex; align-items: center; gap: 18px; }
+  .face { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--tint); color: var(--blue-text); font-size: 24px; font-weight: 600; }
+  blockquote { margin: 0; font-size: 18px; line-height: 1.65; }
+  @media (max-width: 640px) { .story { font-size: 18px; } .card { padding: 24px 22px; } }
+</style>
