@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.js --outDir dist-ssr --emptyOutDir && node scripts/prerender.js",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
