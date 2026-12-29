@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const routerRoot = "Router root";
 const publicIdentity = "Public identity API";
@@ -505,8 +506,15 @@ const group = {
             "type": "string",
             "required": false,
             "description": "JAR request object. Rejected with request_not_supported."
-          }
-        ],
+          },
+            {
+              "name": "dpop_jkt",
+              "in": "query",
+              "type": "string",
+              "required": false,
+              "description": "Thumbprint of a DPoP key. The code can then only be exchanged with that key."
+            }
+          ],
         "headers": publicReadHeaders,
         "requestBody": emptyBody,
         "responses": [
@@ -813,7 +821,22 @@ const group = {
           "Grants are scoped to the authenticated user only.",
           "Revoking a grant forces the application to ask for consent again on its next authorization request."
         ],
-        "parameters": [],
+        "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "type": "integer",
+              "required": false,
+              "description": "Page number, from 1."
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "type": "integer",
+              "required": false,
+              "description": "Entries on one page."
+            }
+          ],
         "headers": jwtReadHeaders,
         "requestBody": emptyBody,
         "responses": [
@@ -1255,6 +1278,42 @@ const group = {
               "type": "string",
               "required": false,
               "description": "Signed client assertion JWT for private_key_jwt or client_secret_jwt."
+            },
+            {
+              "name": "subject_token",
+              "type": "string",
+              "required": false,
+              "description": "Token exchange: the token of the user or service that you act for."
+            },
+            {
+              "name": "subject_token_type",
+              "type": "string",
+              "required": false,
+              "description": "Token exchange: the type of subject_token."
+            },
+            {
+              "name": "subject_issuer",
+              "type": "string",
+              "required": false,
+              "description": "Token exchange: the connected provider that issued subject_token."
+            },
+            {
+              "name": "actor_token",
+              "type": "string",
+              "required": false,
+              "description": "Token exchange: the token of the calling service, to act for a user and stay visible as the actor."
+            },
+            {
+              "name": "actor_token_type",
+              "type": "string",
+              "required": false,
+              "description": "Token exchange: the type of actor_token."
+            },
+            {
+              "name": "requested_token_type",
+              "type": "string",
+              "required": false,
+              "description": "Token exchange: the type of token that you want."
             }
           ],
           "example": "grant_type=authorization_code&code=authcode_9d1d5b4d3a&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth%2Fcallback&code_verifier=vG4p7qX2nK9mR5tW8sL1cD3fJ6hB0zA4yE7uI2oP5&client_id=app-web-client"
@@ -1485,6 +1544,12 @@ const group = {
               "type": "string",
               "required": false,
               "description": "Client secret when using client_secret_post."
+            },
+            {
+              "name": "dpop_jkt",
+              "type": "string",
+              "required": false,
+              "description": "Thumbprint of a DPoP key. The code can then only be exchanged with that key."
             }
           ],
           "example": "response_type=code&client_id=app-web-client&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth%2Fcallback&scope=openid%20email%20profile&state=K8f3n2v9sL0pQ4x7&nonce=n-0S6_WzA2Mj&code_challenge=Q1n4x9p8h7r6s5t4u3v2w1y0zA-B-C-D-E-F-G&code_challenge_method=S256"
@@ -2213,7 +2278,88 @@ const group = {
           oauthServerError
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "GET",
+      "path": "/oauth/device/lookup",
+      "summary": "Show what a device code would allow.",
+      "overview": "Describes the application behind a code from another device, before the signed-in person approves it.",
+      "query": [
+        [
+          "user_code",
+          "string",
+          true,
+          "The code that the device shows."
+        ]
+      ],
+      "done": "The pending request was described.",
+      "data": {
+        "client_name": "Television",
+        "client_id": "tv-app",
+        "scopes": [
+          "openid",
+          "profile"
+        ],
+        "expires_at": 1798606320
+      },
+      "message": "pending device request",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Validation failed",
+          "The code is missing or not valid."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "GET",
+      "path": "/oauth/ciba/lookup",
+      "summary": "Show a sign-in request that waits for approval.",
+      "overview": "Describes a request that another application sent to the signed-in person, with its message.",
+      "notes": [
+        "Only the person that the request names gets an answer."
+      ],
+      "query": [
+        [
+          "auth_req_id",
+          "string",
+          true,
+          "ID of the request."
+        ]
+      ],
+      "done": "The pending request was described.",
+      "data": {
+        "client_name": "Television",
+        "client_id": "tv-app",
+        "scopes": [
+          "openid",
+          "profile"
+        ],
+        "expires_at": 1798606320,
+        "binding_message": "Order 4711"
+      },
+      "message": "pending authentication request",
+      "errors": [
+        [
+          "400 Bad Request",
+          "auth_req_id is required",
+          "The ID is missing."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/oauth/userinfo",
+      "summary": "Read the claims of the signed-in user with a form post.",
+      "overview": "The same answer as GET /oauth/userinfo, for clients that send a POST.",
+      "done": "The claims that the scopes allow.",
+      "result": {
+        "sub": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec",
+        "name": "Jane Admin",
+        "email": "jane@example.com",
+        "email_verified": true
+      }
+    })
   ]
 };
 

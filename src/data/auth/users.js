@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const management = "Internal management API";
 
@@ -1433,7 +1434,108 @@ const group = {
           "Failed to create erasure request"
         )
       }
-    }
+    },
+    endpoint({
+      "method": "GET",
+      "path": "/users/{user_uuid}/erasure-requests",
+      "summary": "Read the scheduled erasure of a user.",
+      "overview": "Returns the erasure that is scheduled or running for the user, or null when there is none.",
+      "permission": "user:read",
+      "parameters": [
+        [
+          "user_uuid",
+          "uuid",
+          true,
+          "Public UUID of the user."
+        ]
+      ],
+      "done": "The erasure was returned.",
+      "data": {
+        "uuid": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec",
+        "status": "pending",
+        "reason": "Asked by email",
+        "scheduled_at": "2027-01-29T04:12:00Z",
+        "created_at": "2026-12-30T04:12:00Z"
+      },
+      "message": "Erasure request retrieved successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid user UUID",
+          "The user UUID is not valid."
+        ],
+        [
+          "404 Not Found",
+          "User not found",
+          "The user does not exist in the tenant of the caller."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "DELETE",
+      "path": "/users/{user_uuid}/erasure-requests",
+      "summary": "Cancel the scheduled erasure of a user.",
+      "overview": "Stops an erasure that has not started.",
+      "permission": "user:update",
+      "stepUp": true,
+      "parameters": [
+        [
+          "user_uuid",
+          "uuid",
+          true,
+          "Public UUID of the user."
+        ]
+      ],
+      "done": "The erasure was cancelled.",
+      "message": "Erasure cancelled",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid user UUID",
+          "The user UUID is not valid."
+        ],
+        [
+          "404 Not Found",
+          "User not found",
+          "The user does not exist in the tenant of the caller."
+        ],
+        [
+          "409 Conflict",
+          "The user asked for this deletion",
+          "The user asked for the deletion. Use POST /users/{user_uuid}/deletion/cancel instead."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/users/{user_uuid}/deletion/cancel",
+      "summary": "Cancel the deletion a user asked for.",
+      "overview": "Cancels the deletion that the user started on the account page, and opens the account again.",
+      "permission": "user:update",
+      "stepUp": true,
+      "parameters": [
+        [
+          "user_uuid",
+          "uuid",
+          true,
+          "Public UUID of the user."
+        ]
+      ],
+      "done": "The deletion was cancelled.",
+      "message": "Account deletion cancelled",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid user UUID",
+          "The user UUID is not valid."
+        ],
+        [
+          "404 Not Found",
+          "User not found",
+          "The user does not exist in the tenant of the caller."
+        ]
+      ]
+    })
   ]
 };
 

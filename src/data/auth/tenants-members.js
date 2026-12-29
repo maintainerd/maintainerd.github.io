@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const management = "Internal management API";
 
@@ -635,7 +636,21 @@ const group = {
         ],
         "parameters": [tenantUuidParameter],
         "headers": readHeaders,
-        "requestBody": emptyBody,
+        "requestBody": {
+          "type": "JSON object",
+          "description": "The name of the tenant, to confirm.",
+          "fields": [
+            {
+              "name": "confirm_name",
+              "type": "string",
+              "required": true,
+              "description": "The name of the tenant, typed again."
+            }
+          ],
+          "example": {
+            "confirm_name": "acme"
+          }
+        },
         "responses": [
           {
             "status": "200 OK",
@@ -857,6 +872,12 @@ const group = {
               "type": "string",
               "required": true,
               "description": "New tenant member role. Allowed values are owner, admin, and member."
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "required": false,
+              "description": "Why. Required when the root tenant gives another tenant a new owner."
             }
           ],
           "example": {
@@ -969,7 +990,65 @@ const group = {
           }
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "POST",
+      "path": "/tenants/{tenant_uuid}/members/invites",
+      "summary": "Invite somebody to a tenant by email.",
+      "overview": "Sends an invitation. The person creates an account in this tenant and becomes a member with the role that you chose.",
+      "permission": "tenant:update",
+      "stepUp": true,
+      "notes": [
+        "The owner and admins can invite a member. Only the owner or the root tenant can invite an admin.",
+        "The root tenant invites the first owner of a tenant that has none; accepting the invitation activates a pending tenant.",
+        "Email delivery must be set up for the tenant or for the system tenant. Otherwise nothing is created."
+      ],
+      "parameters": [
+        [
+          "tenant_uuid",
+          "uuid",
+          true,
+          "Public UUID of the tenant."
+        ]
+      ],
+      "body": "Who to invite, and as what.",
+      "fields": [
+        [
+          "email",
+          "string",
+          true,
+          "Address of the person to invite."
+        ],
+        [
+          "role",
+          "string",
+          true,
+          "One of owner, admin or member."
+        ]
+      ],
+      "example": {
+        "email": "jane@example.com",
+        "role": "member"
+      },
+      "status": "201 Created",
+      "done": "The invitation was sent.",
+      "data": {
+        "invite_id": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec"
+      },
+      "message": "Member invited successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Validation failed",
+          "The address or role is not valid, or email delivery is not set up."
+        ],
+        [
+          "409 Conflict",
+          "tenant already has an owner — transfer ownership instead",
+          "Only a tenant without an owner can get its first one by invitation."
+        ]
+      ]
+    })
   ]
 };
 

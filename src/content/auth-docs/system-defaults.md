@@ -1,36 +1,20 @@
-# System Defaults
+# What a new tenant starts with
 
-Auth seeds a complete tenant baseline instead of leaving a new tenant as an empty shell.
+A new [tenant](#tenants-members) works at once. Auth creates this for each one:
 
-## First-Run Seeding
+| Created | Notes |
+|---|---|
+| The role `super-admin` | Every permission. The owner has it. |
+| The role `registered` | For everybody: look after your own account |
+| The built-in sign-in | Email and password |
+| Applications for the console and the account pages | You cannot delete them. |
+| The service and API of Auth itself, with its permissions | What roles in the console are made of |
+| A sign-up link for the owner | Used by the invitation |
+| [Security rules](#security) | The safe values listed there |
+| [Email and SMS texts](#branding) | Yours to change |
+| A look | With a light and a dark side |
+| [Events](#events-webhooks) | The list you can subscribe to |
 
-First-run bootstrap creates the system tenant, then runs the same per-tenant seeding path used for newly created regular tenants.
+Entries that Auth needs itself are marked as **System** in the console. You can look at them, but not delete them.
 
-## Per-Tenant Baseline
-
-Each tenant receives:
-
-- The tenant's own `auth` service record.
-- API and permission records.
-- Identity provider baseline.
-- Seeded console and identity clients.
-- Client URI records.
-- Registered and super-admin roles.
-- Role-permission grants.
-- Registration flows.
-- Email templates.
-- SMS templates.
-- Security settings.
-- Branding settings.
-- Tenant settings.
-- Tenant-scoped event-type catalog.
-
-The tenant baseline is idempotent and tenant-scoped.
-
-## Control Policy
-
-The orchestrator control policy is not blindly seeded into every tenant. It is built during setup when the control service is registered, so the grant is scoped to the service that receives it.
-
-## Why This Matters
-
-These defaults explain why a fresh tenant can immediately render login, console, role, template, branding, event, and policy experiences without manual low-level database setup.
+What is **not** there yet: [email delivery](#messaging), other sign-in providers and your applications. Without its own mail settings, a tenant uses those of the first tenant.

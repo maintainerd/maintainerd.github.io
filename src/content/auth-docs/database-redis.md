@@ -1,255 +1,100 @@
-# Database & Redis
+# Database and Redis
 
-Auth requires both PostgreSQL and Redis at startup. PostgreSQL is the durable system of record. Redis is the fast runtime store used for caches, rate limits, revocation checks, replay windows, and short-lived ceremony/session data.
+PostgreSQL keeps everything that must last. Redis keeps what is needed for minutes. Auth needs both to start.
 
-Auth connects to both dependencies before it starts serving traffic. Readiness stays tied to both dependencies, so operators can safely keep an instance out of rotation when either dependency is unhealthy.
+## What is where
 
-## Dependency Roles
-
-PostgreSQL stores durable Auth state:
-
-| Data Area | Examples |
+| PostgreSQL | Redis |
 |---|---|
-| Tenant state | Tenants, tenant members, tenant settings, lifecycle state, and maintenance settings. |
-| User state | Users, profiles, identities, sessions, consents, trusted devices, account state, and data-erasure requests. |
-| Authorization state | Services, APIs, permissions, roles, policies, policy history, and workload identity federation. |
-| OAuth state | OAuth clients, redirect/origin configuration, grants, authorization codes, refresh tokens, consent challenges, PAR requests, device codes, CIBA requests, broker sessions, token revocations, token exchanges, DPoP nonces, and signing keys. |
-| Provider and onboarding state | Identity providers, provider domain rules, provider audiences, registration flows, invites, and account-link requests. |
-| MFA state | TOTP secrets, WebAuthn credentials/challenges, backup codes, MFA phones, MFA emails, password history, and lockouts. |
-| Operations and integration state | Branding, email/SMS configuration, templates, security settings, IP restriction rules, audit logs, auth events, event routes, webhook endpoints, subscriptions, delivery history, and integration event outbox rows. |
+| Tenants, users, applications, roles | Counters for limits and lockouts |
+| Sessions and refresh tokens | Sign-ins that are in progress |
+| Second factors, consents | Ended access tokens, for a quick check |
+| Settings, templates, logs, events | Copies of things that are read often |
 
-Redis stores short-lived or performance-sensitive runtime state:
+Losing PostgreSQL means losing your users. Losing Redis means a short disturbance.
 
-| Runtime State | Why Redis Fits |
-|---|---|
-| Global and tenant-aware request rate-limit counters | Fast shared counters across replicas. |
-| Credential failure counters and account lockout markers | Short-lived abuse-control state. |
-| Cached user context entries | Speeds up authorization and middleware checks. |
-| JTI denylist entries | Fast checks for explicitly revoked access tokens. |
-| Refresh-token replay payloads | Supports the short overlap window used during refresh rotation. |
-| WebAuthn ceremony sessions | Preserves begin/finish ceremony state. |
-| Cached email and SMS templates | Avoids repeated database reads for frequently used templates. |
-| Threat/security helper state | Stores expiring security signals that do not need durable retention. |
+## PostgreSQL
 
-Use PostgreSQL for data that must survive restarts. Use Redis for data that should be fast, shared across replicas, and naturally bounded by TTL.
+Use version 17. Create a user and an empty database, and Auth creates the tables itself.
 
-## PostgreSQL Configuration
-
-Required PostgreSQL variables:
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `DB_HOST` | Yes | PostgreSQL host. |
-| `DB_PORT` | Yes | PostgreSQL port, usually `5432`. |
-| `DB_USER` | Yes | PostgreSQL username. |
-| `DB_PASSWORD` | Yes | Secret-backed PostgreSQL password. |
-| `DB_NAME` | Yes | PostgreSQL database name. |
-
-Optional PostgreSQL variables:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `DB_SSLMODE` | `disable` | Controls PostgreSQL TLS behavior. |
-| `DB_MAX_OPEN_CONNS` | `25` | Maximum open connections in the pool. |
-| `DB_MAX_IDLE_CONNS` | `10` | Maximum idle connections retained by the pool. |
-| `DB_CONN_MAX_LIFETIME_SEC` | `300` | Maximum lifetime for a pooled connection. |
-| `DB_STATEMENT_TIMEOUT_MS` | `30000` | PostgreSQL statement timeout in milliseconds. |
-
-For the complete environment-variable reference, including secret-provider selection and non-database settings, see [Environment variables](#environment).
-
-Auth builds a PostgreSQL keyword/value DSN from these values and passes `statement_timeout` through the connection `options` parameter. The timeout applies at the database session level so long-running queries are bounded even when a handler forgets to add a narrower context timeout.
-
-Example PostgreSQL values for the quickstart:
-
-```env
-DB_HOST=postgres
-DB_PORT=5432
-DB_USER=maintainerd
-DB_PASSWORD=change-me
-DB_NAME=maintainerd
-DB_SSLMODE=require
-DB_MAX_OPEN_CONNS=25
-DB_MAX_IDLE_CONNS=10
-DB_CONN_MAX_LIFETIME_SEC=300
-DB_STATEMENT_TIMEOUT_MS=30000
+```sql
+CREATE USER maintainerd_auth WITH PASSWORD 'a-long-password';
+CREATE DATABASE maintainerd_auth OWNER maintainerd_auth;
 ```
 
-Example production PostgreSQL values:
-
 ```env
-APP_ENV=production
-DB_HOST=auth-prod.cluster-example.us-east-1.rds.amazonaws.com
+DB_HOST=postgres.example.internal
 DB_PORT=5432
 DB_USER=maintainerd_auth
+DB_PASSWORD=a-long-password
 DB_NAME=maintainerd_auth
-DB_SSLMODE=require
-DB_MAX_OPEN_CONNS=50
-DB_MAX_IDLE_CONNS=10
-DB_CONN_MAX_LIFETIME_SEC=300
-DB_STATEMENT_TIMEOUT_MS=30000
+DB_SSLMODE=verify-full
 ```
 
-With `SECRET_PROVIDER=aws_secrets` and `SECRET_PREFIX=maintainerd/prod/auth`, put the database password in AWS Secrets Manager as:
+### Encryption
+
+| `DB_SSLMODE` | In production |
+|---|---|
+| `verify-full` | Use this. It encrypts, and checks that it is really your server. |
+| `verify-ca` | Works. It does not check the name of the server. |
+| `require` | Works with a warning. It encrypts, but does not check who answers. |
+| `prefer`, `allow`, `disable` | Auth does not start. |
+
+### Connections
+
+Every copy of Auth opens up to `DB_MAX_OPEN_CONNS` connections, 25 at first. All copies together must stay below the limit of your database:
 
 ```text
-maintainerd/prod/auth/db-password
+(limit of the database - 10) / number of copies
 ```
 
-## PostgreSQL TLS
+A query that takes longer than 30 seconds is stopped. `DB_STATEMENT_TIMEOUT_MS` changes that.
 
-Auth defaults to `APP_ENV=production` when `APP_ENV` is unset. In production mode, startup rejects `DB_SSLMODE=disable`.
+### Updates of the tables
 
-Use `DB_SSLMODE=require` or stricter for production deployments. Use `verify-ca` or `verify-full` when your PostgreSQL platform provides a CA chain and stable host identity.
+A new version of Auth may need to change the tables. It does that when it starts, before it answers anybody. With several copies, one does it and the others wait.
 
-## Connection Startup
-
-The PostgreSQL driver is opened first, then Auth verifies the real database connection with `PingContext`.
-
-Startup behavior:
-
-| Startup Step | Behavior |
+| `MIGRATE_ON_BOOT` | When |
 |---|---|
-| Apply pool limits | Limits are set before the first ping. |
-| Retry connection | Auth retries PostgreSQL connection attempts with exponential backoff. |
-| Bound ping time | Each ping attempt has a short timeout. |
-| Fail on unavailable database | If the database remains unavailable, startup fails. |
-| Translate database errors | Unique and foreign-key violations can map to application-level errors instead of generic server errors. |
-| Register telemetry plugin | Database work can be traced when telemetry is enabled. |
+| `true` | The normal case |
+| `false` | You run `auth migrate` yourself before you replace the copies. They only check that it was done. |
 
-## Migrations
+Auth also checks that nobody changed what an earlier version did, and refuses to start if so. The message names the problem. See [Troubleshooting](#troubleshooting).
 
-Auth runs database migrations during server startup after PostgreSQL and Redis are connected and before repositories/services are used.
+## Redis
 
-Migration behavior:
+Use version 7. All copies of Auth must use the same Redis.
 
-| Migration Behavior | What It Means |
+```env
+REDIS_ADDR=rediss://redis.example.internal:6379
+REDIS_PASSWORD=a-long-password
+```
+
+An address with `rediss://` is encrypted. With only a host and port, set `REDIS_TLS=true`.
+
+Give it enough memory and set `maxmemory-policy noeviction`. If Redis throws away entries to save space, it may forget a lockout.
+
+### When Redis is down
+
+| What | What happens |
 |---|---|
-| Create `schema_migrations` if missing | Auth can track applied migration versions. |
-| Record each migration by version | Repeat startups know which changes already ran. |
-| Skip already-applied versions | Migrations are not re-applied. |
-| Run pending migrations in order | Schema changes apply predictably. |
-| Use a PostgreSQL advisory lock | Only one replica runs migrations at a time. |
-| Fail startup on migration error | Auth does not serve traffic on a partially migrated schema. |
+| Checking tokens | Goes on. Ended tokens are still refused, because Auth then asks PostgreSQL. |
+| Signing in with a password | Stops, until Redis is back. Otherwise nobody would count wrong passwords. |
+| Tokens bound to a key, and apps that sign in with their own key | Stop as well |
+| Limits | Do not count for that time |
 
-This means a rolling deployment can start multiple Auth replicas safely against the same database. One replica applies pending migrations while the others wait on the advisory lock and then skip already-applied versions.
+When Redis is back, everything goes on by itself, also when it is empty.
 
-## Redis Configuration
+## Health
 
-Redis variables:
+Your load balancer should ask `/readyz` on port 8082. It answers `200` when PostgreSQL, Redis and the keys are fine, and `503` when one is not, with the name of it. `/livez` only says that Auth itself is running.
 
-- `REDIS_ADDR`: optional, default `redis-db:6379`. Redis host and port.
-- `REDIS_PASSWORD`: optional secret-backed password. Leave unset for Redis deployments without AUTH.
-- `REDIS_TLS`: optional, default `false`. Enables TLS for Redis.
+## Backups
 
-Redis TLS is also enabled automatically when `REDIS_ADDR` starts with `rediss://`. When TLS is enabled, Auth uses TLS 1.2 or newer.
+Back up PostgreSQL together with the encryption key. Redis needs none. The steps are under [Deployment](#deployment).
 
-For provider-specific secret names for `DB_PASSWORD` and `REDIS_PASSWORD`, see [Secrets & keys](#secrets).
+## Keep them private
 
-Example local Redis values:
-
-```env
-REDIS_ADDR=redis:6379
-REDIS_TLS=false
-```
-
-Example production Redis values:
-
-```env
-REDIS_ADDR=auth-prod-cache.example.use1.cache.amazonaws.com:6379
-REDIS_TLS=true
-```
-
-If Redis AUTH is enabled with AWS Secrets Manager:
-
-```text
-maintainerd/prod/auth/redis-password
-```
-
-## Redis Startup
-
-Auth creates a Redis client, loads `REDIS_PASSWORD` through the configured secret provider, and pings Redis with retry/backoff before the service is considered started.
-
-Startup fails when Redis cannot be reached. Redis backs cross-replica security behavior, not optional display caching.
-
-Redis commands are instrumented with OpenTelemetry tracing through the Redis OTel integration.
-
-## Runtime Redis Usage
-
-Redis-backed request rate limiting is used on both management and public identity surfaces. The public surface applies a global IP rate limit, and credential/reset endpoints apply tighter limits.
-
-Tenant-aware rate limiting reads tenant policy from PostgreSQL and uses Redis counters to enforce the configured window. Per-tenant rate-limit configuration is cached briefly in process memory to avoid reading tenant settings on every request.
-
-Credential lockout counters are Redis-backed and intentionally fail closed when Redis is configured but unavailable. A short authentication outage is safer than allowing unmetered password guessing.
-
-User-context cache entries use a 10-minute TTL and can be invalidated by user, by user across clients, or globally after permission-affecting changes.
-
-Refresh-token replay cache entries exist only for the short overlap window used to make concurrent refresh retries idempotent. If the cache entry is missing, Auth falls back to stricter replay handling.
-
-WebAuthn ceremony sessions are serialized to Redis with a TTL between the begin and finish steps.
-
-Email and SMS template rendering can use Redis-backed template caches to avoid repeated database reads for active tenant templates.
-
-## Readiness And Health
-
-The management port serves health and readiness endpoints:
-
-- `/health` and `/healthz`: liveness-style responses that return `ok`.
-- `/livez`: liveness response including the running version.
-- `/ready` and `/readyz`: dependency readiness responses.
-
-Readiness checks:
-
-- PostgreSQL connection can be obtained and pinged.
-- Redis can be pinged.
-- JWKS/public signing key material is loaded.
-
-When any required readiness check fails, `/ready` and `/readyz` return `503` with dependency status details. Keep the management port private, but wire readiness into your orchestrator or load balancer.
-
-When gRPC is enabled, its health status uses the same core dependency checks: PostgreSQL, Redis, and JWKS.
-
-## Quickstart Values
-
-The quickstart compose stack uses service names for internal networking:
-
-```env
-DB_HOST=postgres
-DB_PORT=5432
-DB_USER=maintainerd
-DB_PASSWORD=change-me
-DB_NAME=maintainerd
-DB_SSLMODE=require
-
-REDIS_ADDR=redis:6379
-REDIS_TLS=false
-```
-
-These values are for local evaluation. In production, use real PostgreSQL and Redis infrastructure, real credentials, TLS where available, and managed backups.
-
-## Production Practices
-
-For PostgreSQL:
-
-- Run PostgreSQL as durable infrastructure, not as an ephemeral sidecar.
-- Use `DB_SSLMODE=require`, `verify-ca`, or `verify-full`.
-- Store `DB_PASSWORD` in the configured secret provider.
-- Size `DB_MAX_OPEN_CONNS` for the database capacity and replica count.
-- Keep `DB_MAX_IDLE_CONNS` lower than or equal to `DB_MAX_OPEN_CONNS`.
-- Keep `DB_STATEMENT_TIMEOUT_MS` bounded so slow queries do not consume workers indefinitely.
-- Back up the database regularly and test restores.
-- Monitor connection count, query latency, deadlocks, locks, slow statements, storage, WAL, and replication health.
-
-For Redis:
-
-- Use a shared Redis reachable by every Auth replica.
-- Protect Redis with network policy, private networking, and AUTH/TLS when supported.
-- Store `REDIS_PASSWORD` in the configured secret provider.
-- Size memory for rate-limit keys, cache entries, short-lived sessions, and replay windows.
-- Configure eviction policy carefully. Evicting security keys can reduce protections, while refusing writes can fail credential flows closed.
-- Monitor Redis latency, memory, evictions, rejected connections, command errors, and availability.
-
-For deployments:
-
-- Keep the management port private but connect `/ready` or `/readyz` to orchestration.
-- Expect startup to fail when PostgreSQL, Redis, required migrations, or signing keys are unavailable.
-- Do not point multiple environments at the same database or Redis instance unless they are intentionally sharing Auth state.
-- Do not reset production volumes. The local quickstart may use `docker compose down -v` for a clean evaluation stack, but production data lives in PostgreSQL and must be treated as customer identity data.
+- Neither may be reachable from the internet.
+- Do not share a database or Redis between test and production.
+- Watch the free space, the number of connections and slow queries.

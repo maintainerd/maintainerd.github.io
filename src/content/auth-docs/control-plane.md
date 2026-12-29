@@ -1,35 +1,42 @@
-# Control Plane
+# Control plane
 
-The control plane is the machine surface Core uses to provision and maintain Auth inside the Maintainerd ecosystem. It is not the default deployment path.
+For companies that manage many installations, or want their own platform to set up Auth. **If you run one installation, you do not need this page.**
 
-## What Core Can Provision
+With the control plane on, another system sets up and manages Auth over [gRPC](#grpc), instead of a person in the console. Maintainerd Core will do this for the whole Maintainerd cloud.
 
-Core-facing gRPC setup and provisioning covers:
+## What it can do
 
-- First tenant, admin, and profile bootstrap.
-- Control service registration.
-- Control-plane machine client creation.
-- Resource API and permission registration.
-- Role creation and permission grants.
-- Console client registration.
-- Tenant records and tenant settings.
-- Services, APIs, permissions, policies, roles, clients, and workload identity federations.
+- Do the [first setup](#setup)
+- Create and change tenants and their settings, and invite their owners
+- Suspend a tenant when a bill is not paid
+- Create services, APIs, permissions, policies, roles and applications
+- Connect [workload identities](#workload-identity)
 
-## Bootstrap
+## Turn it on
 
-The gRPC `SetupService` is gated by `SETUP_BOOTSTRAP_TOKEN`. If the token is empty, gRPC setup is disabled and standalone instances use the REST setup wizard instead.
+```env
+CONTROL_PLANE_ENABLED=true
+INSTANCE_ROLE=system
+SETUP_BOOTSTRAP_TOKEN=a-long-random-value
 
-`SETUP_WINDOW_TTL` bounds how long the orchestrated setup window remains open after process start. The default is `30m`, and the value must be positive.
+GRPC_TLS_CERT_FILE=/etc/auth/grpc/tls.crt
+GRPC_TLS_KEY_FILE=/etc/auth/grpc/tls.key
+GRPC_CLIENT_CA_FILE=/etc/auth/grpc/client-ca.crt
+```
 
-## System Instance Boundary
+| Rule | Why |
+|---|---|
+| Both sides need a certificate | Nobody else can even connect. |
+| The setup closes after `SETUP_WINDOW_TTL`, 30 minutes at first | An abandoned setup does not stay open. |
+| The setup wizard is off | Nobody can get in between. |
+| Only an installation with `INSTANCE_ROLE=system` can manage others | A `regular` one refuses these calls. |
 
-System provisioning RPCs require both:
+Keep port 50051 inside your network.
 
-- `CONTROL_PLANE_ENABLED=true`
-- `INSTANCE_ROLE=system`
+## Who is calling
 
-Regular instances can still expose runtime gRPC when configured, but orchestrator provisioning RPCs fail closed. This is how Auth can be both a standalone product and a Core-managed component without exposing Core's provisioning authority everywhere.
+After the setup, the calling system signs in as an [application](#clients) with its own key. It can do what its policy allows.
 
-## Caller Model
+When it acts for a person, it sends a [delegated token](#oauth-oidc) for them. So the audit log names the person, and the call can never do more than this person may do.
 
-After bootstrap, permission-gated gRPC calls require service-account access tokens. Mutations that need a human actor use an `on_behalf_of` actor claim so audit attribution and tenant-escalation checks still have a user subject.
+All calls are in the [gRPC reference](/services/auth/grpc/).

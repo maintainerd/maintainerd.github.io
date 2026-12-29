@@ -1,170 +1,35 @@
-# Identity Types
+# The words we use
 
-Identity types are the objects you see across the Auth console and hosted identity UI. Understanding them makes every later screen easier: tenants own configuration, users sign in, members administer tenants, clients represent applications, and providers prove identity.
+A few words come back on every page. Knowing them makes the rest easy.
 
-## Where You See Them
+| Word | What it is | Example |
+|---|---|---|
+| Tenant | A company or product with its own people, applications, look and rules. Nothing is shared between two tenants. | Acme |
+| User | A person with an account in one tenant. | Jane at Acme |
+| Member | A user who helps to run the tenant. | Jane, who is an admin of Acme |
+| Application, or client | An app that lets people sign in with Auth, or a service that signs in by itself. | The web shop |
+| Identity provider | A place where people prove who they are: Auth itself, or Google, Microsoft or your company's own system. | Sign in with Google |
+| Role | A list of permissions with a name. | Support |
+| Session | One sign-in on one device. | Jane's laptop, since this morning |
 
-In the console:
+## The first tenant is special
 
-- Tenants shows tenant identity and tenant-wide settings.
-- Members shows who can administer a tenant.
-- Users shows human accounts.
-- Profiles appears inside user detail and account self-service.
-- Identity providers shows login sources.
-- Applications or clients shows apps that rely on Auth.
-- Sessions, devices, and consents appear in user detail and self-service security pages.
-- Roles and permissions appear in authorization screens.
+Setup creates the first tenant. It owns the installation: its administrators can create other tenants and choose their owners. It cannot be renamed or deleted, and nobody can sign up for it by default.
 
-In the hosted identity UI:
+Every other tenant is on its own. Its owner and admins see nothing of the others.
 
-- Users see login methods from providers.
-- Users complete registration into a tenant.
-- Users manage their profile, sessions, devices, linked identities, MFA, and consents.
+One tenant is enough for one company. Use more when you run Auth for several customers, or when two products should not share their people.
 
-## Tenant
+## A user belongs to one tenant
 
-A tenant is the main boundary in Auth. It owns users, members, clients, providers, settings, branding, registration rules, audit behavior, and security policy.
+The same email can have an account in two tenants. These are two different people for Auth, with two passwords and two sets of roles.
 
-Fields you will commonly see:
+In your own database, remember people by the `sub` in the token. Emails and usernames can change, and are not the same in every tenant.
 
-- Name: human-readable label.
-- Slug: short stable identifier for routing.
-- Status: whether the tenant can serve traffic.
-- Branding: logo, colors, and user-facing copy.
-- Settings: rate limits, maintenance, messaging, audit, security defaults, and retention.
+## A member is a user with a task
 
-Use tenants to separate customers, organizations, environments, or product spaces that need separate identity policy.
+Everybody who uses your app is a user. Only the few who run the tenant are members: one owner, any number of admins, and members who can do what their roles allow. See [Tenants and members](#tenants-members).
 
-## User
+## One person, several ways to sign in
 
-A user is a human account inside one tenant. Users sign in, receive sessions, own profiles, enroll MFA, link identities, and approve consents.
-
-Fields you will commonly see:
-
-- Email, username, or phone: identifiers and contact methods.
-- Status: active, pending, disabled, locked, deleted, or erased.
-- Verification flags: whether email or phone has been proven.
-- MFA summary: whether factors are enrolled.
-- Created and updated timestamps.
-- Linked identities, sessions, devices, consents, and profiles.
-
-Users are tenant-scoped. The same email can exist as separate users in different tenants.
-
-## Tenant Member
-
-A tenant member is the relationship that lets a user administer a tenant in the console.
-
-Fields you will commonly see:
-
-- User: the account that receives admin access.
-- Member role: the administrative capability level.
-- Status: invited, active, suspended, or removed.
-- Joined or invited time.
-
-Tenant membership is not the same as application access. A person can be a product user without being a tenant administrator.
-
-## Profile
-
-A profile stores display and personal information for a user. It is for presentation and user experience, not authorization.
-
-Fields can include:
-
-- Display name.
-- First and last name.
-- Avatar.
-- Locale.
-- Timezone.
-- Bio or product-specific profile fields.
-
-Do not use profile fields as the source of access control. Use roles, permissions, memberships, and policies.
-
-## Identity Provider
-
-An identity provider is a way to prove who a user is.
-
-Provider types include:
-
-- Built-in email/password.
-- Passwordless email or SMS.
-- Social OAuth/OIDC providers.
-- Enterprise OIDC providers.
-- SAML providers.
-
-Provider detail screens usually show status, configuration, mapping, routing rules, registration behavior, and client connections.
-
-## User Identity
-
-A user identity links one Auth user to one provider subject. For example, the same user may have a local password identity and a Google identity.
-
-Fields you will commonly see:
-
-- Provider.
-- Upstream subject.
-- Linked Auth user.
-- Email or profile claims copied from the provider.
-- Created time and last-used time.
-
-Use a stable provider subject for linking. Do not trust email alone for account linking.
-
-## Client
-
-A client is an application that uses Auth for login.
-
-Fields you will commonly see:
-
-- Client name.
-- Client type.
-- Redirect URIs.
-- Logout URIs.
-- Allowed origins.
-- Login methods.
-- Provider connections.
-- Consent settings.
-- Token/session behavior.
-
-Create one client for each application or integration that needs its own redirect, origin, consent, or token policy.
-
-## Sessions And Devices
-
-A session keeps a user signed in. A device records browser or device context used for account review, remembered MFA, or security decisions.
-
-Users see their own sessions and devices in account self-service. Administrators may inspect them from user detail when they have permission.
-
-Never expose raw tokens, cookies, or device fingerprints in normal UI.
-
-## Roles And Permissions
-
-Roles and permissions decide what a user, member, service, or workload can do.
-
-Keep these separate:
-
-- Tenant member roles control administration in the console.
-- Application roles control product or API access.
-- Service permissions control service-to-service access.
-- Workload identity rules control trusted machine identities.
-
-## Choosing The Right Object
-
-Use a tenant when you need a separate security and configuration boundary.
-
-Use a user when you need a human account.
-
-Use a member when that user should administer the tenant.
-
-Use a profile when you need display data.
-
-Use a provider when users need a login method.
-
-Use a client when an application needs Auth login.
-
-Use roles and permissions when you need authorization.
-
-## Common Mistakes
-
-- Using email as a global user ID.
-- Treating tenant members as all users.
-- Granting tenant admin access through application roles.
-- Using display name for authorization.
-- Creating providers without connecting them to clients.
-- Linking accounts by unverified email alone.
-- Exposing provider tokens or session tokens in UI.
+A user can have a password, a passkey and a connected Google account at the same time. All of them lead to the same account, with the same roles.

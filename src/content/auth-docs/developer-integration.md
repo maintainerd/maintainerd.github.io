@@ -1,38 +1,40 @@
-# Integration Overview
+# Integration overview
 
-This section is the map for developers using Auth from their own application.
+Three ways to use Auth from your own software. Most projects need the first two.
 
-## What A Developer Usually Configures
+## Let people sign in to your app
 
-- A tenant that owns the app's identity and access state.
-- An OAuth client for the application.
-- Redirect and post-logout redirect URIs.
-- Allowed grant types and response types.
-- Login methods for that client.
-- Optional external identity providers.
-- Optional consent behavior.
-- Optional API/service records, permissions, roles, and policies.
-- Optional webhooks and audit/event monitoring.
+Your app sends the browser to the sign-in page of Auth and gets the person back with tokens. Auth takes care of passwords, second factors, other providers and forgotten passwords.
 
-## Browser App Pattern
+Start with [Connect your app](#external-app-setup). It leads to a guide for your kind of app, with code.
 
-For a web, SPA, or mobile application, the application redirects the user to Auth's hosted identity UI. Auth handles login, MFA, provider selection, consent, and OAuth continuation, then redirects back to the app's callback URI.
+## Protect your API
 
-The app uses:
+Your API checks the token of each request and looks at the permissions in it. [Protect an API](#protect-api) shows the checks, with code for Node and Go.
 
-- `client_id` to identify itself on public OAuth paths.
-- OIDC discovery to find endpoints and JWKS.
-- Authorization code with PKCE for browser/mobile clients.
-- Tokens and UserInfo to establish the application session.
+## Run Auth from your own software
 
-## Resource API Pattern
+Everything the console does goes through an API: users, roles, applications, themes and more.
 
-If the application exposes its own API, register the API as a service resource in Auth. Define permissions, assign them through roles and policies, then verify access tokens or call Auth's authorization/introspection surfaces.
+| You want to | Use |
+|---|---|
+| Change things in one tenant | The [REST API](/services/auth/api/) |
+| Hear when something changes | [Events and webhooks](#events-webhooks) |
+| Let services ask for decisions, or set up tenants by software | [gRPC](#grpc) |
 
-## Login Method Pattern
+## Ready-made libraries
 
-Auth can show different login options per client. A tenant can add an external identity provider, then attach that provider to a specific client so it appears only for that app's hosted login journey.
+You need none of ours; any OpenID Connect library works. These save some typing:
 
-## Maintainerd Apps Versus External Apps
+| Library | What it does |
+|---|---|
+| [`@maintainerd/maintainerd-sdk-javascript`](https://github.com/maintainerd/maintainerd-sdk-javascript) | Sign-in in the browser, checking tokens in Node, tokens for services |
+| [`maintainerd-sdk`](https://github.com/maintainerd/maintainerd-sdk) for Go | Checking tokens as middleware, tokens for services |
 
-First-party Maintainerd surfaces use seeded system clients and tenant-aware host routing. Developer-owned external apps use normal OAuth `client_id` flows and should not rely on first-party console or identity clients.
+## Which addresses to use
+
+| Address | For |
+|---|---|
+| `https://identity-api.auth.example.com` | The issuer. Tokens, public keys, everything your app calls. |
+| `https://identity.auth.example.com` | The sign-in page. Only browsers go there. |
+| `https://console-api.auth.example.com` | The private API for administration. Keep it inside your network. |

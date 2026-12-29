@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const management = "Internal management API";
 
@@ -1914,7 +1915,21 @@ const group = {
           }
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "GET",
+      "path": "/management-audit-log/resource-types",
+      "summary": "List the kinds of records in the audit log.",
+      "overview": "Returns every resource type that the audit log of the tenant holds, sorted, so a filter can offer them.",
+      "permission": "audit:read",
+      "done": "The resource types were returned.",
+      "data": [
+        "client",
+        "role",
+        "user"
+      ],
+      "message": "Audit log resource types retrieved successfully"
+    })
   ]
 };
 

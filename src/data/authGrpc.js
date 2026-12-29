@@ -1,23 +1,15 @@
-// gRPC service reference for Auth. Each group is one gRPC service with its
-// RPC surface. Details are filled in per-RPC later; for now the reference
-// lists the full method inventory.
-
-export const grpcPackage = "maintainerd.auth.v1";
-
-export const protoBaseUrl = "https://github.com/maintainerd/maintainerd-auth/blob/main/proto/maintainerd/auth/v1";
-export const protoRawBaseUrl = "https://raw.githubusercontent.com/maintainerd/maintainerd-auth/main/proto/maintainerd/auth/v1";
-
+// The gRPC services of Auth: every call with its fields, examples and errors.
 export const grpcGroupNav = [
   {
     "slug": "setup",
     "proto": "setup.proto",
     "label": "Setup",
     "description": "One-time bootstrap RPCs for tenant creation, first administrator, control-service registration, and setup completion.",
-    "rpcCount": 10,
+    "rpcCount": 9,
     "rpcs": [
       {
-                "auth": "bootstrap",
-"name": "GetSetupStatus",
+        "auth": "bootstrap",
+        "name": "GetSetupStatus",
         "request": "GetSetupStatusRequest",
         "response": "GetSetupStatusResponse",
         "details": {
@@ -28,26 +20,45 @@ export const grpcGroupNav = [
           ],
           "requestFields": [],
           "responseFields": [
-            { "name": "is_tenant_setup", "type": "bool", "description": "True once the system tenant has been created." },
-            { "name": "is_admin_setup", "type": "bool", "description": "True once the first administrator has been created." },
-            { "name": "is_profile_setup", "type": "bool", "description": "True once the administrator's profile has been created." },
-            { "name": "is_setup_complete", "type": "bool", "description": "True once setup is finished and locked." }
+            {
+              "name": "is_tenant_setup",
+              "type": "bool",
+              "description": "True once the system tenant has been created."
+            },
+            {
+              "name": "is_admin_setup",
+              "type": "bool",
+              "description": "True once the first administrator has been created."
+            },
+            {
+              "name": "is_profile_setup",
+              "type": "bool",
+              "description": "True once the administrator's profile has been created."
+            },
+            {
+              "name": "is_setup_complete",
+              "type": "bool",
+              "description": "True once setup is finished and locked."
+            }
           ],
-                    "requestExample": {},
+          "requestExample": {},
           "responseExample": {
             "is_tenant_setup": true,
             "is_admin_setup": false,
             "is_profile_setup": false,
             "is_setup_complete": false
           },
-"errors": [
-            { "code": "Internal", "description": "The bootstrap state could not be read from storage." }
+          "errors": [
+            {
+              "code": "Internal",
+              "description": "The bootstrap state could not be read from storage."
+            }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "CreateTenant",
+        "auth": "bootstrap",
+        "name": "CreateTenant",
         "request": "CreateTenantRequest",
         "response": "CreateTenantResponse",
         "details": {
@@ -58,25 +69,105 @@ export const grpcGroupNav = [
             "The system tenant becomes the durable, replica-shared fact that setup is complete once it is active."
           ],
           "requestFields": [
-            { "name": "name", "type": "string", "required": true, "description": "Tenant name. 3-63 characters: lowercase letters, numbers, and hyphens, starting and ending with an alphanumeric." },
-            { "name": "display_name", "type": "string", "required": true, "description": "Human-readable tenant name. 2-100 characters." },
-            { "name": "description", "type": "string", "required": false, "description": "Description. At most 200 characters." },
-            { "name": "metadata", "type": "TenantMetadata", "required": false, "description": "Tenant display metadata; each field is optional and validated independently." },
-            { "name": "metadata.application_logo_url", "type": "string", "required": false, "description": "Application logo URL. Valid URL, at most 500 characters." },
-            { "name": "metadata.favicon_url", "type": "string", "required": false, "description": "Favicon URL. Valid URL, at most 500 characters." },
-            { "name": "metadata.language", "type": "string", "required": false, "description": "Locale, e.g. en or en-US." },
-            { "name": "metadata.timezone", "type": "string", "required": false, "description": "Timezone label. At most 50 characters." },
-            { "name": "metadata.date_format", "type": "string", "required": false, "description": "Date format preference. At most 20 characters." },
-            { "name": "metadata.time_format", "type": "string", "required": false, "description": "Time format preference. At most 20 characters." },
-            { "name": "metadata.privacy_policy_url", "type": "string", "required": false, "description": "Privacy policy URL. Valid URL, at most 500 characters." },
-            { "name": "metadata.term_of_service_url", "type": "string", "required": false, "description": "Terms of service URL. Valid URL, at most 500 characters." }
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Tenant name. 3-63 characters: lowercase letters, numbers, and hyphens, starting and ending with an alphanumeric."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": true,
+              "description": "Human-readable tenant name. 2-100 characters."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Description. At most 200 characters."
+            },
+            {
+              "name": "metadata",
+              "type": "TenantMetadata",
+              "required": false,
+              "description": "Tenant display metadata; each field is optional and validated independently."
+            },
+            {
+              "name": "metadata.application_logo_url",
+              "type": "string",
+              "required": false,
+              "description": "Application logo URL. Valid URL, at most 500 characters."
+            },
+            {
+              "name": "metadata.favicon_url",
+              "type": "string",
+              "required": false,
+              "description": "Favicon URL. Valid URL, at most 500 characters."
+            },
+            {
+              "name": "metadata.language",
+              "type": "string",
+              "required": false,
+              "description": "Locale, e.g. en or en-US."
+            },
+            {
+              "name": "metadata.timezone",
+              "type": "string",
+              "required": false,
+              "description": "Timezone label. At most 50 characters."
+            },
+            {
+              "name": "metadata.date_format",
+              "type": "string",
+              "required": false,
+              "description": "Date format preference. At most 20 characters."
+            },
+            {
+              "name": "metadata.time_format",
+              "type": "string",
+              "required": false,
+              "description": "Time format preference. At most 20 characters."
+            },
+            {
+              "name": "metadata.privacy_policy_url",
+              "type": "string",
+              "required": false,
+              "description": "Privacy policy URL. Valid URL, at most 500 characters."
+            },
+            {
+              "name": "metadata.term_of_service_url",
+              "type": "string",
+              "required": false,
+              "description": "Terms of service URL. Valid URL, at most 500 characters."
+            }
           ],
           "responseFields": [
-            { "name": "tenant_id", "type": "string", "description": "UUID of the created system tenant." },
-            { "name": "name", "type": "string", "description": "Tenant name as stored." },
-            { "name": "display_name", "type": "string", "description": "Tenant display name as stored." },
-            { "name": "default_client_id", "type": "string", "description": "OAuth client identifier of the tenant's seeded default client." },
-            { "name": "default_provider_id", "type": "string", "description": "Identifier of the tenant's seeded default identity provider." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "description": "UUID of the created system tenant."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Tenant name as stored."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "description": "Tenant display name as stored."
+            },
+            {
+              "name": "default_client_id",
+              "type": "string",
+              "description": "OAuth client identifier of the tenant's seeded default client."
+            },
+            {
+              "name": "default_provider_id",
+              "type": "string",
+              "description": "Identifier of the tenant's seeded default identity provider."
+            }
           ],
           "requestExample": {
             "name": "acme",
@@ -95,17 +186,29 @@ export const grpcGroupNav = [
             "default_client_id": "console-acme",
             "default_provider_id": "maintainerd-acme"
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation (field violations are carried in the BadRequest details)." },
-            { "code": "AlreadyExists", "description": "A tenant already exists in this instance, or setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired (SETUP_WINDOW_TTL)." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation (field violations are carried in the BadRequest details)."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "A tenant already exists in this instance, or setup has completed and is locked."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired (SETUP_WINDOW_TTL)."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "CreateAdmin",
+        "auth": "bootstrap",
+        "name": "CreateAdmin",
         "request": "CreateAdminRequest",
         "response": "CreateAdminResponse",
         "details": {
@@ -115,19 +218,65 @@ export const grpcGroupNav = [
             "The password is validated by the tenant password policy after the credential rules pass."
           ],
           "requestFields": [
-            { "name": "username", "type": "string", "required": true, "description": "Username. 3-50 characters: letters, numbers, underscore, hyphen, dot, or @." },
-            { "name": "fullname", "type": "string", "required": false, "description": "Full name for the administrator account." },
-            { "name": "password", "type": "string", "required": true, "description": "Initial password. 8-100 characters." },
-            { "name": "email", "type": "string", "required": true, "description": "Email address. Valid format, at most 100 characters." }
+            {
+              "name": "username",
+              "type": "string",
+              "required": true,
+              "description": "Username. 3-50 characters: letters, numbers, underscore, hyphen, dot, or @."
+            },
+            {
+              "name": "fullname",
+              "type": "string",
+              "required": false,
+              "description": "Full name for the administrator account."
+            },
+            {
+              "name": "password",
+              "type": "string",
+              "required": true,
+              "description": "Initial password. 8-100 characters."
+            },
+            {
+              "name": "email",
+              "type": "string",
+              "required": true,
+              "description": "Email address. Valid format, at most 100 characters."
+            },
+            {
+              "name": "additional_role_names",
+              "type": "string[]",
+              "required": false,
+              "description": "Roles that the first administrator gets on top of registered and super-admin. They must exist already."
+            }
           ],
           "responseFields": [
-            { "name": "user_id", "type": "string", "description": "UUID of the created administrator." },
-            { "name": "username", "type": "string", "description": "Username as stored." },
-            { "name": "fullname", "type": "string", "description": "Full name as stored." },
-            { "name": "email", "type": "string", "description": "Email address as stored." },
-            { "name": "status", "type": "string", "description": "Account status, e.g. active." }
+            {
+              "name": "user_id",
+              "type": "string",
+              "description": "UUID of the created administrator."
+            },
+            {
+              "name": "username",
+              "type": "string",
+              "description": "Username as stored."
+            },
+            {
+              "name": "fullname",
+              "type": "string",
+              "description": "Full name as stored."
+            },
+            {
+              "name": "email",
+              "type": "string",
+              "description": "Email address as stored."
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "description": "Account status, e.g. active."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "username": "admin",
             "fullname": "Acme Administrator",
             "password": "CorrectHorseBatteryStaple!1",
@@ -140,87 +289,29 @@ export const grpcGroupNav = [
             "email": "admin@acme.example",
             "status": "active"
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation." },
-            { "code": "AlreadyExists", "description": "An administrator already exists, or setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
-          ]
-        }
-      },
-      {
-                "auth": "bootstrap",
-"name": "CreateProfile",
-        "request": "CreateProfileRequest",
-        "response": "CreateProfileResponse",
-        "details": {
-          "overview": "Creates the administrator's profile record — the display identity the account uses across the console and hosted surfaces.",
-          "notes": [
-            "Only first_name is required; every other field is optional and validated independently when present.",
-            "birthdate must be YYYY-MM-DD, country a 2-character ISO code, and gender one of male, female, other, or prefer_not_to_say.",
-            "metadata is a free-form protobuf Struct carried through unchanged."
-          ],
-          "requestFields": [
-            { "name": "first_name", "type": "string", "required": true, "description": "First name. 1-100 characters." },
-            { "name": "middle_name", "type": "string", "required": false, "description": "Middle name. At most 100 characters." },
-            { "name": "last_name", "type": "string", "required": false, "description": "Last name. At most 100 characters." },
-            { "name": "suffix", "type": "string", "required": false, "description": "Name suffix. At most 50 characters." },
-            { "name": "display_name", "type": "string", "required": false, "description": "Display name. At most 100 characters." },
-            { "name": "birthdate", "type": "string", "required": false, "description": "Birthdate in YYYY-MM-DD format." },
-            { "name": "gender", "type": "string", "required": false, "description": "One of male, female, other, prefer_not_to_say." },
-            { "name": "bio", "type": "string", "required": false, "description": "Biography. At most 1000 characters." },
-            { "name": "phone", "type": "string", "required": false, "description": "Phone number. At most 20 characters." },
-            { "name": "email", "type": "string", "required": false, "description": "Email address. Valid format, at most 255 characters." },
-            { "name": "address", "type": "string", "required": false, "description": "Street address. At most 500 characters." },
-            { "name": "city", "type": "string", "required": false, "description": "City. At most 100 characters." },
-            { "name": "country", "type": "string", "required": false, "description": "2-character ISO country code, e.g. US or PH." },
-            { "name": "timezone", "type": "string", "required": false, "description": "Timezone label. At most 50 characters." },
-            { "name": "language", "type": "string", "required": false, "description": "Language preference. At most 10 characters." },
-            { "name": "profile_url", "type": "string", "required": false, "description": "Profile URL. Valid URL, at most 1000 characters." },
-            { "name": "metadata", "type": "google.protobuf.Struct", "required": false, "description": "Free-form profile metadata." }
-          ],
-          "responseFields": [
-            { "name": "profile_id", "type": "string", "description": "UUID of the created profile." },
-            { "name": "first_name", "type": "string", "description": "First name as stored." },
-            { "name": "display_name", "type": "string", "description": "Display name as resolved (empty when not set)." }
-          ],
-                    "requestExample": {
-            "first_name": "Acme",
-            "middle_name": "A.",
-            "last_name": "Administrator",
-            "suffix": "",
-            "display_name": "Acme Admin",
-            "birthdate": "1990-01-25",
-            "gender": "prefer_not_to_say",
-            "bio": "Instance administrator",
-            "phone": "+15551234567",
-            "email": "admin@acme.example",
-            "address": "1 Acme Way",
-            "city": "Manila",
-            "country": "PH",
-            "timezone": "Asia/Manila",
-            "language": "en-US",
-            "profile_url": "https://acme.example/team/admin",
-            "metadata": {
-              "department": "platform"
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "An administrator already exists, or setup has completed and is locked."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
             }
-          },
-          "responseExample": {
-            "profile_id": "e1c2a3b4-5d6e-4f0a-9c1d-7e2f1a9b4c3d",
-            "first_name": "Acme",
-            "display_name": "Acme Admin"
-          },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation." },
-            { "code": "AlreadyExists", "description": "Setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "RegisterControlService",
+        "auth": "bootstrap",
+        "name": "RegisterControlService",
         "request": "RegisterControlServiceRequest",
         "response": "RegisterControlServiceResponse",
         "details": {
@@ -231,23 +322,87 @@ export const grpcGroupNav = [
             "The response flags already_existed and policy_was_attached so a retry can tell a fresh grant from a replay."
           ],
           "requestFields": [
-            { "name": "name", "type": "string", "required": true, "description": "Service name. 2-100 characters: letters, numbers, hyphen, underscore, dot." },
-            { "name": "display_name", "type": "string", "required": true, "description": "Human-readable name. 2-100 characters." },
-            { "name": "description", "type": "string", "required": false, "description": "Description. At most 500 characters." },
-            { "name": "version", "type": "string", "required": false, "description": "Service version. 1-50 characters: letters, numbers, hyphen, underscore, dot." },
-            { "name": "allowed_actions", "type": "repeated string", "required": false, "description": "Permission names the control policy grants. Empty means the documented default control set." },
-            { "name": "policy_name", "type": "string", "required": false, "description": "Name of the control policy. Empty means auth-control." }
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Service name. 2-100 characters: letters, numbers, hyphen, underscore, dot."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": true,
+              "description": "Human-readable name. 2-100 characters."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Description. At most 500 characters."
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "required": false,
+              "description": "Service version. 1-50 characters: letters, numbers, hyphen, underscore, dot."
+            },
+            {
+              "name": "allowed_actions",
+              "type": "repeated string",
+              "required": false,
+              "description": "Permission names the control policy grants. Empty means the documented default control set."
+            },
+            {
+              "name": "policy_name",
+              "type": "string",
+              "required": false,
+              "description": "Name of the control policy. Empty means auth-control."
+            },
+            {
+              "name": "statements",
+              "type": "ControlPolicyStatement[]",
+              "required": false,
+              "description": "The control policy as statements with resources. It cannot be sent together with allowed_actions. When both are empty the default control policy is used."
+            }
           ],
           "responseFields": [
-            { "name": "service_id", "type": "string", "description": "UUID of the registered service principal." },
-            { "name": "name", "type": "string", "description": "Service name as stored." },
-            { "name": "display_name", "type": "string", "description": "Display name as stored." },
-            { "name": "policy_id", "type": "string", "description": "UUID of the control policy." },
-            { "name": "policy_name", "type": "string", "description": "Name of the control policy as stored." },
-            { "name": "already_existed", "type": "bool", "description": "True when the service already existed and was returned unchanged." },
-            { "name": "policy_was_attached", "type": "bool", "description": "True when this call attached the policy to the service." }
+            {
+              "name": "service_id",
+              "type": "string",
+              "description": "UUID of the registered service principal."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Service name as stored."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "description": "Display name as stored."
+            },
+            {
+              "name": "policy_id",
+              "type": "string",
+              "description": "UUID of the control policy."
+            },
+            {
+              "name": "policy_name",
+              "type": "string",
+              "description": "Name of the control policy as stored."
+            },
+            {
+              "name": "already_existed",
+              "type": "bool",
+              "description": "True when the service already existed and was returned unchanged."
+            },
+            {
+              "name": "policy_was_attached",
+              "type": "bool",
+              "description": "True when this call attached the policy to the service."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "name": "maintainerd-core",
             "display_name": "Maintainerd Core",
             "description": "The platform control plane orchestrating this instance.",
@@ -270,17 +425,29 @@ export const grpcGroupNav = [
             "already_existed": false,
             "policy_was_attached": true
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation, or allowed_actions names permissions that do not exist." },
-            { "code": "AlreadyExists", "description": "Setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation, or allowed_actions names permissions that do not exist."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "Setup has completed and is locked."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "EnsureControlClient",
+        "auth": "bootstrap",
+        "name": "EnsureControlClient",
         "request": "EnsureControlClientRequest",
         "response": "EnsureControlClientResponse",
         "details": {
@@ -292,21 +459,82 @@ export const grpcGroupNav = [
             "audience empty means this instance's own management audience."
           ],
           "requestFields": [
-            { "name": "name", "type": "string", "required": true, "description": "Client machine name." },
-            { "name": "display_name", "type": "string", "required": false, "description": "Human-readable client name." },
-            { "name": "service_name", "type": "string", "required": true, "description": "Binds this client to the service principal registered by RegisterControlService." },
-            { "name": "jwks", "type": "string", "required": false, "description": "The orchestrator's public JWK Set, serialized. Alternative to jwks_uri." },
-            { "name": "jwks_uri", "type": "string", "required": false, "description": "HTTPS URL serving the orchestrator's public keys. Alternative to jwks." },
-            { "name": "audience", "type": "string", "required": false, "description": "API identifier tokens for this client are minted for. Empty means the instance's own management audience." }
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Client machine name."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": false,
+              "description": "Human-readable client name."
+            },
+            {
+              "name": "service_name",
+              "type": "string",
+              "required": true,
+              "description": "Binds this client to the service principal registered by RegisterControlService."
+            },
+            {
+              "name": "jwks",
+              "type": "string",
+              "required": false,
+              "description": "The orchestrator's public JWK Set, serialized. Alternative to jwks_uri."
+            },
+            {
+              "name": "jwks_uri",
+              "type": "string",
+              "required": false,
+              "description": "HTTPS URL serving the orchestrator's public keys. Alternative to jwks."
+            },
+            {
+              "name": "audience",
+              "type": "string",
+              "required": false,
+              "description": "API identifier tokens for this client are minted for. Empty means the instance's own management audience."
+            },
+            {
+              "name": "bound_cert_thumbprint",
+              "type": "string",
+              "required": false,
+              "description": "SHA-256 thumbprint of the certificate that the tokens of this client are bound to. Empty binds them to the certificate of this call."
+            }
           ],
           "responseFields": [
-            { "name": "client_id", "type": "string", "description": "UUID of the control client." },
-            { "name": "oauth_client_id", "type": "string", "description": "OAuth client identifier the orchestrator authenticates with." },
-            { "name": "token_endpoint_auth_method", "type": "string", "description": "The authentication method configured for this client (private_key_jwt)." },
-            { "name": "service_id", "type": "string", "description": "UUID of the bound service principal." },
-            { "name": "already_existed", "type": "bool", "description": "True when the client already existed and was returned unchanged." }
+            {
+              "name": "client_id",
+              "type": "string",
+              "description": "UUID of the control client."
+            },
+            {
+              "name": "oauth_client_id",
+              "type": "string",
+              "description": "OAuth client identifier the orchestrator authenticates with."
+            },
+            {
+              "name": "token_endpoint_auth_method",
+              "type": "string",
+              "description": "The authentication method configured for this client (private_key_jwt)."
+            },
+            {
+              "name": "service_id",
+              "type": "string",
+              "description": "UUID of the bound service principal."
+            },
+            {
+              "name": "already_existed",
+              "type": "bool",
+              "description": "True when the client already existed and was returned unchanged."
+            },
+            {
+              "name": "bound_cert_thumbprint",
+              "type": "string",
+              "description": "Thumbprint that the tokens are bound to. Empty means that they are not bound."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "name": "maintainerd-core",
             "display_name": "Maintainerd Core",
             "service_name": "maintainerd-core",
@@ -320,17 +548,29 @@ export const grpcGroupNav = [
             "service_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
             "already_existed": false
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation (for example, both jwks and jwks_uri empty)." },
-            { "code": "AlreadyExists", "description": "Setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation (for example, both jwks and jwks_uri empty)."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "Setup has completed and is locked."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "EnsureResourceAPI",
+        "auth": "bootstrap",
+        "name": "EnsureResourceAPI",
         "request": "EnsureResourceAPIRequest",
         "response": "EnsureResourceAPIResponse",
         "details": {
@@ -341,23 +581,83 @@ export const grpcGroupNav = [
             "service_name references the service principal from RegisterControlService."
           ],
           "requestFields": [
-            { "name": "service_name", "type": "string", "required": true, "description": "Name of the service principal the API belongs to." },
-            { "name": "service_display_name", "type": "string", "required": false, "description": "Display name for the service when it must be created." },
-            { "name": "name", "type": "string", "required": true, "description": "API machine name." },
-            { "name": "display_name", "type": "string", "required": false, "description": "Human-readable API name." },
-            { "name": "identifier", "type": "string", "required": true, "description": "The API's audience value (aud) in issued tokens." },
-            { "name": "permissions", "type": "repeated EnsureResourceAPIPermission", "required": false, "description": "Permissions this API defines." },
-            { "name": "permissions[].name", "type": "string", "required": true, "description": "Permission name." },
-            { "name": "permissions[].description", "type": "string", "required": false, "description": "Permission description." }
+            {
+              "name": "service_name",
+              "type": "string",
+              "required": true,
+              "description": "Name of the service principal the API belongs to."
+            },
+            {
+              "name": "service_display_name",
+              "type": "string",
+              "required": false,
+              "description": "Display name for the service when it must be created."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "API machine name."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": false,
+              "description": "Human-readable API name."
+            },
+            {
+              "name": "identifier",
+              "type": "string",
+              "required": true,
+              "description": "The API's audience value (aud) in issued tokens."
+            },
+            {
+              "name": "permissions",
+              "type": "repeated EnsureResourceAPIPermission",
+              "required": false,
+              "description": "Permissions this API defines."
+            },
+            {
+              "name": "permissions[].name",
+              "type": "string",
+              "required": true,
+              "description": "Permission name."
+            },
+            {
+              "name": "permissions[].description",
+              "type": "string",
+              "required": false,
+              "description": "Permission description."
+            }
           ],
           "responseFields": [
-            { "name": "service_id", "type": "string", "description": "UUID of the owning service principal." },
-            { "name": "api_id", "type": "string", "description": "UUID of the registered API." },
-            { "name": "identifier", "type": "string", "description": "The API audience identifier." },
-            { "name": "permission_names", "type": "repeated string", "description": "Names of the permissions registered under the API." },
-            { "name": "already_existed", "type": "bool", "description": "True when the API already existed and was returned unchanged." }
+            {
+              "name": "service_id",
+              "type": "string",
+              "description": "UUID of the owning service principal."
+            },
+            {
+              "name": "api_id",
+              "type": "string",
+              "description": "UUID of the registered API."
+            },
+            {
+              "name": "identifier",
+              "type": "string",
+              "description": "The API audience identifier."
+            },
+            {
+              "name": "permission_names",
+              "type": "repeated string",
+              "description": "Names of the permissions registered under the API."
+            },
+            {
+              "name": "already_existed",
+              "type": "bool",
+              "description": "True when the API already existed and was returned unchanged."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "service_name": "maintainerd-core",
             "service_display_name": "Maintainerd Core",
             "name": "core-api",
@@ -384,17 +684,29 @@ export const grpcGroupNav = [
             ],
             "already_existed": false
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation." },
-            { "code": "AlreadyExists", "description": "Setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "Setup has completed and is locked."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "EnsureRole",
+        "auth": "bootstrap",
+        "name": "EnsureRole",
         "request": "EnsureRoleRequest",
         "response": "EnsureRoleResponse",
         "details": {
@@ -404,19 +716,59 @@ export const grpcGroupNav = [
             "Get-or-create and grant semantics: assigned and already_existed let a retry tell a fresh grant from a replay."
           ],
           "requestFields": [
-            { "name": "name", "type": "string", "required": true, "description": "Role name." },
-            { "name": "description", "type": "string", "required": false, "description": "Role description." },
-            { "name": "permission_names", "type": "repeated string", "required": false, "description": "Permission names the role carries." },
-            { "name": "assign_to_user_id", "type": "string", "required": false, "description": "UUID of the user the role should be granted to." }
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Role name."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Role description."
+            },
+            {
+              "name": "permission_names",
+              "type": "repeated string",
+              "required": false,
+              "description": "Permission names the role carries."
+            },
+            {
+              "name": "assign_to_user_id",
+              "type": "string",
+              "required": false,
+              "description": "UUID of the user the role should be granted to."
+            }
           ],
           "responseFields": [
-            { "name": "role_id", "type": "string", "description": "UUID of the role." },
-            { "name": "name", "type": "string", "description": "Role name as stored." },
-            { "name": "permission_names", "type": "repeated string", "description": "Permission names the role carries." },
-            { "name": "assigned", "type": "bool", "description": "True when the role was granted to the requested user." },
-            { "name": "already_existed", "type": "bool", "description": "True when the role already existed." }
+            {
+              "name": "role_id",
+              "type": "string",
+              "description": "UUID of the role."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Role name as stored."
+            },
+            {
+              "name": "permission_names",
+              "type": "repeated string",
+              "description": "Permission names the role carries."
+            },
+            {
+              "name": "assigned",
+              "type": "bool",
+              "description": "True when the role was granted to the requested user."
+            },
+            {
+              "name": "already_existed",
+              "type": "bool",
+              "description": "True when the role already existed."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "name": "core-admin",
             "description": "Full access to the core control plane",
             "permission_names": [
@@ -435,18 +787,33 @@ export const grpcGroupNav = [
             "assigned": true,
             "already_existed": false
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation." },
-            { "code": "NotFound", "description": "The user named by assign_to_user_id was not found." },
-            { "code": "AlreadyExists", "description": "Setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation."
+            },
+            {
+              "code": "NotFound",
+              "description": "The user named by assign_to_user_id was not found."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "Setup has completed and is locked."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "EnsureConsoleClient",
+        "auth": "bootstrap",
+        "name": "EnsureConsoleClient",
         "request": "EnsureConsoleClientRequest",
         "response": "EnsureConsoleClientResponse",
         "details": {
@@ -457,20 +824,71 @@ export const grpcGroupNav = [
             "Get-or-create: retryable with already_existed in the response."
           ],
           "requestFields": [
-            { "name": "name", "type": "string", "required": true, "description": "Client machine name." },
-            { "name": "display_name", "type": "string", "required": false, "description": "Human-readable client name." },
-            { "name": "domain", "type": "string", "required": true, "description": "The site the app is served from; also decides first-party status." },
-            { "name": "redirect_uris", "type": "repeated string", "required": false, "description": "Registered OIDC callback URLs." },
-            { "name": "post_logout_redirect_uris", "type": "repeated string", "required": false, "description": "Registered post-logout return URLs." }
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Client machine name."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": false,
+              "description": "Human-readable client name."
+            },
+            {
+              "name": "domain",
+              "type": "string",
+              "required": true,
+              "description": "The site the app is served from; also decides first-party status."
+            },
+            {
+              "name": "redirect_uris",
+              "type": "repeated string",
+              "required": false,
+              "description": "Registered OIDC callback URLs."
+            },
+            {
+              "name": "post_logout_redirect_uris",
+              "type": "repeated string",
+              "required": false,
+              "description": "Registered post-logout return URLs."
+            },
+            {
+              "name": "api_identifiers",
+              "type": "string[]",
+              "required": false,
+              "description": "Identifiers of the APIs that this console may ask a token for. Without them it can sign in but call no API."
+            }
           ],
           "responseFields": [
-            { "name": "client_id", "type": "string", "description": "UUID of the console client." },
-            { "name": "oauth_client_id", "type": "string", "description": "OAuth client identifier the console authenticates with." },
-            { "name": "redirect_uris", "type": "repeated string", "description": "Registered redirect URIs as stored." },
-            { "name": "post_logout_redirect_uris", "type": "repeated string", "description": "Registered post-logout redirect URIs as stored." },
-            { "name": "already_existed", "type": "bool", "description": "True when the client already existed and was returned unchanged." }
+            {
+              "name": "client_id",
+              "type": "string",
+              "description": "UUID of the console client."
+            },
+            {
+              "name": "oauth_client_id",
+              "type": "string",
+              "description": "OAuth client identifier the console authenticates with."
+            },
+            {
+              "name": "redirect_uris",
+              "type": "repeated string",
+              "description": "Registered redirect URIs as stored."
+            },
+            {
+              "name": "post_logout_redirect_uris",
+              "type": "repeated string",
+              "description": "Registered post-logout redirect URIs as stored."
+            },
+            {
+              "name": "already_existed",
+              "type": "bool",
+              "description": "True when the client already existed and was returned unchanged."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "name": "core-console",
             "display_name": "Core Console",
             "domain": "console.acme.example",
@@ -492,17 +910,29 @@ export const grpcGroupNav = [
             ],
             "already_existed": false
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation." },
-            { "code": "AlreadyExists", "description": "Setup has completed and is locked." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "Setup has completed and is locked."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "auth": "bootstrap",
-"name": "CompleteSetup",
+        "auth": "bootstrap",
+        "name": "CompleteSetup",
         "request": "CompleteSetupRequest",
         "response": "CompleteSetupResponse",
         "details": {
@@ -514,16 +944,29 @@ export const grpcGroupNav = [
           ],
           "requestFields": [],
           "responseFields": [
-            { "name": "is_setup_complete", "type": "bool", "description": "True once setup is locked." }
+            {
+              "name": "is_setup_complete",
+              "type": "bool",
+              "description": "True once setup is locked."
+            }
           ],
-                    "requestExample": {},
+          "requestExample": {},
           "responseExample": {
             "is_setup_complete": true
           },
-"errors": [
-            { "code": "InvalidArgument", "description": "Tenant and admin setup were not completed before locking." },
-            { "code": "PermissionDenied", "description": "The orchestrated setup window has expired." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "Tenant and admin setup were not completed before locking."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The orchestrated setup window has expired."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       }
@@ -533,11 +976,11 @@ export const grpcGroupNav = [
     "slug": "tenants",
     "label": "Tenants",
     "description": "Tenant lifecycle and tenant membership management.",
-    "rpcCount": 11,
+    "rpcCount": 13,
     "rpcs": [
       {
-                "permission": "",
-"name": "GetDefaultTenant",
+        "permission": "",
+        "name": "GetDefaultTenant",
         "request": "GetDefaultTenantRequest",
         "response": "GetDefaultTenantResponse",
         "details": {
@@ -548,18 +991,58 @@ export const grpcGroupNav = [
           ],
           "requestFields": [],
           "responseFields": [
-            { "name": "tenant", "type": "Tenant", "description": "The system tenant record." },
-            { "name": "tenant.tenant_id", "type": "string", "description": "UUID of the tenant." },
-            { "name": "tenant.name", "type": "string", "description": "Tenant name (the DNS subdomain slug)." },
-            { "name": "tenant.display_name", "type": "string", "description": "Human-readable tenant name." },
-            { "name": "tenant.description", "type": "string", "description": "Tenant description." },
-            { "name": "tenant.status", "type": "string", "description": "Status: active, inactive, pending, or suspended." },
-            { "name": "tenant.is_system", "type": "bool", "description": "True for the system tenant." },
-            { "name": "tenant.metadata", "type": "google.protobuf.Struct", "description": "Free-form tenant metadata." },
-            { "name": "tenant.created_at", "type": "google.protobuf.Timestamp", "description": "Creation time." },
-            { "name": "tenant.updated_at", "type": "google.protobuf.Timestamp", "description": "Last update time." }
+            {
+              "name": "tenant",
+              "type": "Tenant",
+              "description": "The system tenant record."
+            },
+            {
+              "name": "tenant.tenant_id",
+              "type": "string",
+              "description": "UUID of the tenant."
+            },
+            {
+              "name": "tenant.name",
+              "type": "string",
+              "description": "Tenant name (the DNS subdomain slug)."
+            },
+            {
+              "name": "tenant.display_name",
+              "type": "string",
+              "description": "Human-readable tenant name."
+            },
+            {
+              "name": "tenant.description",
+              "type": "string",
+              "description": "Tenant description."
+            },
+            {
+              "name": "tenant.status",
+              "type": "string",
+              "description": "Status: active, inactive, pending, or suspended."
+            },
+            {
+              "name": "tenant.is_system",
+              "type": "bool",
+              "description": "True for the system tenant."
+            },
+            {
+              "name": "tenant.metadata",
+              "type": "google.protobuf.Struct",
+              "description": "Free-form tenant metadata."
+            },
+            {
+              "name": "tenant.created_at",
+              "type": "google.protobuf.Timestamp",
+              "description": "Creation time."
+            },
+            {
+              "name": "tenant.updated_at",
+              "type": "google.protobuf.Timestamp",
+              "description": "Last update time."
+            }
           ],
-                    "requestExample": {},
+          "requestExample": {},
           "responseExample": {
             "tenant": {
               "tenant_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
@@ -573,16 +1056,25 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-01T09:00:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "NotFound", "description": "The system tenant does not exist yet (setup not completed)." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "NotFound",
+              "description": "The system tenant does not exist yet (setup not completed)."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:read",
-"name": "ListTenants",
+        "permission": "tenant:read",
+        "name": "ListTenants",
         "request": "ListTenantsRequest",
         "response": "ListTenantsResponse",
         "details": {
@@ -593,24 +1085,89 @@ export const grpcGroupNav = [
             "Pagination defaults to page 1 and the standard page size when omitted."
           ],
           "requestFields": [
-            { "name": "name", "type": "string", "required": false, "description": "Filter by tenant name." },
-            { "name": "display_name", "type": "string", "required": false, "description": "Filter by display name." },
-            { "name": "description", "type": "string", "required": false, "description": "Filter by description." },
-            { "name": "status", "type": "repeated string", "required": false, "description": "Filter by status: active, inactive, pending, suspended." },
-            { "name": "is_system", "type": "optional bool", "required": false, "description": "Filter by system flag." },
-            { "name": "pagination.page", "type": "int32", "required": false, "description": "Page number, starting at 1." },
-            { "name": "pagination.limit", "type": "int32", "required": false, "description": "Page size." },
-            { "name": "pagination.sort_by", "type": "string", "required": false, "description": "Sort field." },
-            { "name": "pagination.sort_order", "type": "string", "required": false, "description": "Sort direction: asc or desc." }
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Filter by tenant name."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": false,
+              "description": "Filter by display name."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Filter by description."
+            },
+            {
+              "name": "status",
+              "type": "repeated string",
+              "required": false,
+              "description": "Filter by status: active, inactive, pending, suspended."
+            },
+            {
+              "name": "is_system",
+              "type": "optional bool",
+              "required": false,
+              "description": "Filter by system flag."
+            },
+            {
+              "name": "pagination.page",
+              "type": "int32",
+              "required": false,
+              "description": "Page number, starting at 1."
+            },
+            {
+              "name": "pagination.limit",
+              "type": "int32",
+              "required": false,
+              "description": "Page size."
+            },
+            {
+              "name": "pagination.sort_by",
+              "type": "string",
+              "required": false,
+              "description": "Sort field."
+            },
+            {
+              "name": "pagination.sort_order",
+              "type": "string",
+              "required": false,
+              "description": "Sort direction: asc or desc."
+            }
           ],
           "responseFields": [
-            { "name": "tenants", "type": "repeated Tenant", "description": "The matching tenant records." },
-            { "name": "page.total", "type": "int64", "description": "Total matching tenants." },
-            { "name": "page.page", "type": "int32", "description": "Current page." },
-            { "name": "page.limit", "type": "int32", "description": "Page size." },
-            { "name": "page.total_pages", "type": "int32", "description": "Total page count." }
+            {
+              "name": "tenants",
+              "type": "repeated Tenant",
+              "description": "The matching tenant records."
+            },
+            {
+              "name": "page.total",
+              "type": "int64",
+              "description": "Total matching tenants."
+            },
+            {
+              "name": "page.page",
+              "type": "int32",
+              "description": "Current page."
+            },
+            {
+              "name": "page.limit",
+              "type": "int32",
+              "description": "Page size."
+            },
+            {
+              "name": "page.total_pages",
+              "type": "int32",
+              "description": "Total page count."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "status": [
               "active"
             ],
@@ -642,16 +1199,25 @@ export const grpcGroupNav = [
               "total_pages": 1
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "InvalidArgument", "description": "Filter or pagination validation failed." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "Filter or pagination validation failed."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:read",
-"name": "GetTenant",
+        "permission": "tenant:read",
+        "name": "GetTenant",
         "request": "GetTenantRequest",
         "response": "GetTenantResponse",
         "details": {
@@ -660,12 +1226,21 @@ export const grpcGroupNav = [
             "A tenant-bound principal requesting another tenant's record is refused, not silently scoped."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the tenant to read." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the tenant to read."
+            }
           ],
           "responseFields": [
-            { "name": "tenant", "type": "Tenant", "description": "The tenant record." }
+            {
+              "name": "tenant",
+              "type": "Tenant",
+              "description": "The tenant record."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "d8b4f2e0-3c5b-4f0a-9c1d-7e2f1a9b4c3d"
           },
           "responseExample": {
@@ -681,18 +1256,33 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-10T09:00:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "InvalidArgument", "description": "tenant_id is missing or not a valid UUID." },
-            { "code": "PermissionDenied", "description": "The caller is not the system tenant and requested another tenant's record." },
-            { "code": "NotFound", "description": "No tenant matches the UUID." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "tenant_id is missing or not a valid UUID."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller is not the system tenant and requested another tenant's record."
+            },
+            {
+              "code": "NotFound",
+              "description": "No tenant matches the UUID."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:create",
-"name": "CreateTenant",
+        "permission": "tenant:create",
+        "name": "CreateTenant",
         "request": "TenantServiceCreateTenantRequest",
         "response": "TenantServiceCreateTenantResponse",
         "details": {
@@ -700,18 +1290,49 @@ export const grpcGroupNav = [
           "notes": [
             "The name is security-critical: it becomes the tenant subdomain, so reserved platform slugs (system, console, api, control, auth, www, admin, root, rabbitmq, prometheus, grafana, signoz, and others) are rejected.",
             "Authorization runs before validation so an unauthorized caller cannot consume an otherwise-valid name.",
-            "Creation seeds the tenant's default identity provider and other baseline records."
+            "Creation seeds the tenant's default identity provider and other baseline records.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
-            { "name": "name", "type": "string", "required": true, "description": "Tenant name. 3-63 characters: lowercase letters, numbers, and hyphens, starting and ending with an alphanumeric. Reserved slugs are rejected." },
-            { "name": "display_name", "type": "string", "required": false, "description": "Human-readable tenant name." },
-            { "name": "description", "type": "string", "required": true, "description": "Description. 8-200 characters." },
-            { "name": "status", "type": "string", "required": true, "description": "Status: active, inactive, pending, or suspended." }
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Tenant name. 3-63 characters: lowercase letters, numbers, and hyphens, starting and ending with an alphanumeric. Reserved slugs are rejected."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": false,
+              "description": "Human-readable tenant name."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": true,
+              "description": "Description. 8-200 characters."
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": true,
+              "description": "Status: active, inactive, pending, or suspended."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
+            }
           ],
           "responseFields": [
-            { "name": "tenant", "type": "Tenant", "description": "The created tenant record." }
+            {
+              "name": "tenant",
+              "type": "Tenant",
+              "description": "The created tenant record."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "name": "beta",
             "display_name": "Beta Program",
             "description": "Beta program tenant",
@@ -730,37 +1351,82 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-15T09:00:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller is not a member of the system tenant." },
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation, including reserved names." },
-            { "code": "AlreadyExists", "description": "A tenant with this name already exists." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller is not a member of the system tenant."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation, including reserved names."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "A tenant with this name already exists."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:update",
-"name": "UpdateTenant",
+        "permission": "tenant:update",
+        "name": "UpdateTenant",
         "request": "TenantServiceUpdateTenantRequest",
         "response": "TenantServiceUpdateTenantResponse",
         "details": {
           "overview": "Updates a tenant's name, display name, description, and status. The caller must be a system-tenant principal or a member of the target tenant with management rights.",
           "notes": [
             "Renaming changes the tenant's DNS subdomain slug, so the same name rules as creation apply.",
-            "The tenant-management boundary is enforced before any field is touched."
+            "The tenant-management boundary is enforced before any field is touched.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the tenant to update." },
-            { "name": "name", "type": "string", "required": true, "description": "Tenant name. 3-63 characters DNS-safe slug; reserved slugs rejected." },
-            { "name": "display_name", "type": "string", "required": false, "description": "Human-readable tenant name." },
-            { "name": "description", "type": "string", "required": true, "description": "Description. 8-200 characters." },
-            { "name": "status", "type": "string", "required": true, "description": "Status: active, inactive, pending, or suspended." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the tenant to update."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Tenant name. 3-63 characters DNS-safe slug; reserved slugs rejected."
+            },
+            {
+              "name": "display_name",
+              "type": "string",
+              "required": false,
+              "description": "Human-readable tenant name."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": true,
+              "description": "Description. 8-200 characters."
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": true,
+              "description": "Status: active, inactive, pending, or suspended."
+            }
           ],
           "responseFields": [
-            { "name": "tenant", "type": "Tenant", "description": "The updated tenant record." }
+            {
+              "name": "tenant",
+              "type": "Tenant",
+              "description": "The updated tenant record."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "e1c2a3b4-5d6e-4f0a-9c1d-7e2f1a9b4c3d",
             "name": "beta",
             "display_name": "Beta Program",
@@ -780,20 +1446,38 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-15T09:30:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller is neither a system-tenant principal nor a manager of the target tenant." },
-            { "code": "InvalidArgument", "description": "A required field is missing or fails validation." },
-            { "code": "AlreadyExists", "description": "The new name collides with another tenant." },
-            { "code": "NotFound", "description": "No tenant matches the UUID." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller is neither a system-tenant principal nor a manager of the target tenant."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or fails validation."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "The new name collides with another tenant."
+            },
+            {
+              "code": "NotFound",
+              "description": "No tenant matches the UUID."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:update",
+        "permission": "tenant:update",
         "stepUp": true,
-"name": "SetTenantStatus",
+        "name": "SetTenantStatus",
         "request": "SetTenantStatusRequest",
         "response": "SetTenantStatusResponse",
         "details": {
@@ -803,13 +1487,27 @@ export const grpcGroupNav = [
             "The system tenant's active status is the durable setup-complete fact, so it cannot be moved to inactive through this RPC."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the tenant." },
-            { "name": "status", "type": "string", "required": true, "description": "Status: active, inactive, pending, or suspended." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the tenant."
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": true,
+              "description": "Status: active, inactive, pending, or suspended."
+            }
           ],
           "responseFields": [
-            { "name": "tenant", "type": "Tenant", "description": "The updated tenant record." }
+            {
+              "name": "tenant",
+              "type": "Tenant",
+              "description": "The updated tenant record."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "e1c2a3b4-5d6e-4f0a-9c1d-7e2f1a9b4c3d",
             "status": "suspended"
           },
@@ -826,20 +1524,108 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-15T10:00:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller cannot manage the target tenant." },
-            { "code": "InvalidArgument", "description": "tenant_id or status is missing or invalid." },
-            { "code": "NotFound", "description": "No tenant matches the UUID." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller cannot manage the target tenant."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "tenant_id or status is missing or invalid."
+            },
+            {
+              "code": "NotFound",
+              "description": "No tenant matches the UUID."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:delete",
+        "permission": "tenant:status:billing",
+        "name": "SetTenantBillingStatus",
+        "request": "SetTenantBillingStatusRequest",
+        "response": "SetTenantBillingStatusResponse",
+        "details": {
+          "overview": "Suspends a customer tenant because of billing, or opens it again. Its own permission lets billing software do this and nothing else.",
+          "notes": [
+            "Only suspended and active are accepted.",
+            "The reason is kept in the audit log.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
+          ],
+          "requestFields": [
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the tenant."
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": true,
+              "description": "suspended or active."
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "required": true,
+              "description": "Why, for example the number of an invoice. Up to 256 characters."
+            }
+          ],
+          "responseFields": [
+            {
+              "name": "tenant",
+              "type": "Tenant",
+              "description": "The updated tenant record."
+            }
+          ],
+          "requestExample": {
+            "tenant_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            "status": "suspended",
+            "reason": "invoice 2026-114"
+          },
+          "responseExample": {
+            "tenant": {
+              "tenant_id": "e1c2a3b4-5d6e-4f0a-9c1d-7e2f1a9b4c3d",
+              "name": "beta",
+              "display_name": "Beta Program",
+              "description": "Beta program tenant (updated)",
+              "status": "suspended",
+              "is_system": false,
+              "metadata": {},
+              "created_at": "2026-08-15T09:00:00Z",
+              "updated_at": "2026-08-15T10:00:00Z"
+            }
+          },
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "The status is not one of the two, or the reason is missing."
+            },
+            {
+              "code": "NotFound",
+              "description": "The tenant does not exist."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller may not do this for this tenant."
+            }
+          ]
+        }
+      },
+      {
+        "permission": "tenant:delete",
         "stepUp": true,
         "actorRequired": true,
-"name": "DeleteTenant",
+        "name": "DeleteTenant",
         "request": "DeleteTenantRequest",
         "response": "DeleteTenantResponse",
         "details": {
@@ -849,13 +1635,33 @@ export const grpcGroupNav = [
             "Deleting a tenant takes its users, clients, and configuration out of service."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the tenant to delete." },
-            { "name": "actor_user_id", "type": "string", "required": false, "description": "Reserved field; attribution is taken from the authenticated token, never from the body." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the tenant to delete."
+            },
+            {
+              "name": "actor_user_id",
+              "type": "string",
+              "required": false,
+              "description": "Reserved field; attribution is taken from the authenticated token, never from the body."
+            },
+            {
+              "name": "confirm_name",
+              "type": "string",
+              "required": true,
+              "description": "The name of the tenant, typed again to confirm."
+            }
           ],
           "responseFields": [
-            { "name": "tenant", "type": "Tenant", "description": "The deleted tenant record." }
+            {
+              "name": "tenant",
+              "type": "Tenant",
+              "description": "The deleted tenant record."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "e1c2a3b4-5d6e-4f0a-9c1d-7e2f1a9b4c3d"
           },
           "responseExample": {
@@ -871,18 +1677,33 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-15T10:10:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller is not a system-tenant principal or administrator." },
-            { "code": "InvalidArgument", "description": "tenant_id is missing or invalid, or the target is the system tenant." },
-            { "code": "NotFound", "description": "No tenant matches the UUID." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller is not a system-tenant principal or administrator."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "tenant_id is missing or invalid, or the target is the system tenant."
+            },
+            {
+              "code": "NotFound",
+              "description": "No tenant matches the UUID."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:read",
-"name": "ListTenantMembers",
+        "permission": "tenant:read",
+        "name": "ListTenantMembers",
         "request": "ListTenantMembersRequest",
         "response": "ListTenantMembersResponse",
         "details": {
@@ -891,28 +1712,103 @@ export const grpcGroupNav = [
             "Each member row carries the resolved user projection (username, email, verification flags, status)."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the tenant whose members are listed." },
-            { "name": "role", "type": "string", "required": false, "description": "Filter by role: owner, admin, or member." },
-            { "name": "pagination", "type": "Pagination", "required": false, "description": "Standard pagination." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the tenant whose members are listed."
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "required": false,
+              "description": "Filter by role: owner, admin, or member."
+            },
+            {
+              "name": "pagination",
+              "type": "Pagination",
+              "required": false,
+              "description": "Standard pagination."
+            }
           ],
           "responseFields": [
-            { "name": "members", "type": "repeated TenantMember", "description": "The matching member records." },
-            { "name": "members[].tenant_member_id", "type": "string", "description": "UUID of the membership record." },
-            { "name": "members[].role", "type": "string", "description": "Membership role: owner, admin, or member." },
-            { "name": "members[].user", "type": "TenantMemberUser", "description": "The resolved user record." },
-            { "name": "members[].user.user_id", "type": "string", "description": "UUID of the user." },
-            { "name": "members[].user.username", "type": "string", "description": "Username." },
-            { "name": "members[].user.fullname", "type": "string", "description": "Full name." },
-            { "name": "members[].user.email", "type": "string", "description": "Email address." },
-            { "name": "members[].user.phone", "type": "string", "description": "Phone number." },
-            { "name": "members[].user.is_email_verified", "type": "bool", "description": "Email verification state." },
-            { "name": "members[].user.is_phone_verified", "type": "bool", "description": "Phone verification state." },
-            { "name": "members[].user.is_profile_completed", "type": "bool", "description": "Profile completion state." },
-            { "name": "members[].user.is_account_completed", "type": "bool", "description": "Account completion state." },
-            { "name": "members[].user.status", "type": "string", "description": "User account status." },
-            { "name": "page", "type": "PageMetadata", "description": "Pagination metadata." }
+            {
+              "name": "members",
+              "type": "repeated TenantMember",
+              "description": "The matching member records."
+            },
+            {
+              "name": "members[].tenant_member_id",
+              "type": "string",
+              "description": "UUID of the membership record."
+            },
+            {
+              "name": "members[].role",
+              "type": "string",
+              "description": "Membership role: owner, admin, or member."
+            },
+            {
+              "name": "members[].user",
+              "type": "TenantMemberUser",
+              "description": "The resolved user record."
+            },
+            {
+              "name": "members[].user.user_id",
+              "type": "string",
+              "description": "UUID of the user."
+            },
+            {
+              "name": "members[].user.username",
+              "type": "string",
+              "description": "Username."
+            },
+            {
+              "name": "members[].user.fullname",
+              "type": "string",
+              "description": "Full name."
+            },
+            {
+              "name": "members[].user.email",
+              "type": "string",
+              "description": "Email address."
+            },
+            {
+              "name": "members[].user.phone",
+              "type": "string",
+              "description": "Phone number."
+            },
+            {
+              "name": "members[].user.is_email_verified",
+              "type": "bool",
+              "description": "Email verification state."
+            },
+            {
+              "name": "members[].user.is_phone_verified",
+              "type": "bool",
+              "description": "Phone verification state."
+            },
+            {
+              "name": "members[].user.is_profile_completed",
+              "type": "bool",
+              "description": "Profile completion state."
+            },
+            {
+              "name": "members[].user.is_account_completed",
+              "type": "bool",
+              "description": "Account completion state."
+            },
+            {
+              "name": "members[].user.status",
+              "type": "string",
+              "description": "User account status."
+            },
+            {
+              "name": "page",
+              "type": "PageMetadata",
+              "description": "Pagination metadata."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "d8b4f2e0-3c5b-4f0a-9c1d-7e2f1a9b4c3d",
             "role": "admin",
             "pagination": {
@@ -951,19 +1847,34 @@ export const grpcGroupNav = [
               "total_pages": 1
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller cannot manage the target tenant." },
-            { "code": "InvalidArgument", "description": "tenant_id or the role filter is invalid." },
-            { "code": "NotFound", "description": "No tenant matches the UUID." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller cannot manage the target tenant."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "tenant_id or the role filter is invalid."
+            },
+            {
+              "code": "NotFound",
+              "description": "No tenant matches the UUID."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:update",
+        "permission": "tenant:update",
         "actorRequired": true,
-"name": "AddTenantMember",
+        "name": "AddTenantMember",
         "request": "AddTenantMemberRequest",
         "response": "AddTenantMemberResponse",
         "details": {
@@ -971,18 +1882,43 @@ export const grpcGroupNav = [
           "notes": [
             "Assigning the owner role is restricted to system-tenant administrators, and a tenant can hold only one owner — use UpdateTenantMemberRole for ownership transfers.",
             "The acting user comes from the verified token, never from actor_user_id in the body.",
-            "System-tenant ownership can only be established during initial setup."
+            "System-tenant ownership can only be established during initial setup.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the target tenant." },
-            { "name": "user_id", "type": "string", "required": true, "description": "UUID of the user to add." },
-            { "name": "role", "type": "string", "required": true, "description": "Role: owner, admin, or member." },
-            { "name": "actor_user_id", "type": "string", "required": false, "description": "Reserved field; attribution is taken from the authenticated token." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the target tenant."
+            },
+            {
+              "name": "user_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the user to add."
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "required": true,
+              "description": "Role: owner, admin, or member."
+            },
+            {
+              "name": "actor_user_id",
+              "type": "string",
+              "required": false,
+              "description": "Reserved field; attribution is taken from the authenticated token."
+            }
           ],
           "responseFields": [
-            { "name": "member", "type": "TenantMember", "description": "The created membership record." }
+            {
+              "name": "member",
+              "type": "TenantMember",
+              "description": "The created membership record."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "d8b4f2e0-3c5b-4f0a-9c1d-7e2f1a9b4c3d",
             "user_id": "e1c2a3b4-5d6e-4f0a-9c1d-7e2f1a9b4c3d",
             "role": "member"
@@ -1010,20 +1946,38 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-15T09:00:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller cannot manage the tenant, or is not a system-tenant administrator while assigning the owner role." },
-            { "code": "InvalidArgument", "description": "A required field is missing or the role is invalid." },
-            { "code": "NotFound", "description": "The tenant or user does not exist." },
-            { "code": "AlreadyExists", "description": "The user is already a member of the tenant." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller cannot manage the tenant, or is not a system-tenant administrator while assigning the owner role."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or the role is invalid."
+            },
+            {
+              "code": "NotFound",
+              "description": "The tenant or user does not exist."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "The user is already a member of the tenant."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
         }
       },
       {
-                "permission": "tenant:update",
+        "permission": "tenant:update",
         "actorRequired": true,
-"name": "UpdateTenantMemberRole",
+        "name": "UpdateTenantMemberRole",
         "request": "UpdateTenantMemberRoleRequest",
         "response": "UpdateTenantMemberRoleResponse",
         "details": {
@@ -1033,15 +1987,45 @@ export const grpcGroupNav = [
             "The acting user comes from the verified token."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the target tenant." },
-            { "name": "tenant_member_id", "type": "string", "required": true, "description": "UUID of the membership record." },
-            { "name": "role", "type": "string", "required": true, "description": "New role: owner, admin, or member." },
-            { "name": "actor_user_id", "type": "string", "required": false, "description": "Reserved field; attribution is taken from the authenticated token." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the target tenant."
+            },
+            {
+              "name": "tenant_member_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the membership record."
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "required": true,
+              "description": "New role: owner, admin, or member."
+            },
+            {
+              "name": "actor_user_id",
+              "type": "string",
+              "required": false,
+              "description": "Reserved field; attribution is taken from the authenticated token."
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "required": false,
+              "description": "Why. Required when the root tenant gives another tenant a new owner."
+            }
           ],
           "responseFields": [
-            { "name": "member", "type": "TenantMember", "description": "The updated membership record." }
+            {
+              "name": "member",
+              "type": "TenantMember",
+              "description": "The updated membership record."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "d8b4f2e0-3c5b-4f0a-9c1d-7e2f1a9b4c3d",
             "tenant_member_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
             "role": "admin"
@@ -1069,47 +2053,154 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-15T09:30:00Z"
             }
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller cannot manage the tenant, or is not a system-tenant administrator while assigning the owner role." },
-            { "code": "InvalidArgument", "description": "A required field is missing or the role is invalid." },
-            { "code": "NotFound", "description": "The tenant or membership record does not exist." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller cannot manage the tenant, or is not a system-tenant administrator while assigning the owner role."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "A required field is missing or the role is invalid."
+            },
+            {
+              "code": "NotFound",
+              "description": "The tenant or membership record does not exist."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
           ]
-        }
+        },
+        "stepUp": true
       },
       {
-                "permission": "tenant:update",
+        "permission": "tenant:update",
         "actorRequired": true,
-"name": "RemoveTenantMember",
+        "name": "RemoveTenantMember",
         "request": "RemoveTenantMemberRequest",
         "response": "RemoveTenantMemberResponse",
         "details": {
           "overview": "Removes a member from a tenant. The acting user comes from the verified token.",
           "notes": [
-            "Removal is guarded by the same tenant-management boundary as the other member RPCs."
+            "Removal is guarded by the same tenant-management boundary as the other member RPCs.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
-            { "name": "tenant_id", "type": "string", "required": true, "description": "UUID of the target tenant." },
-            { "name": "tenant_member_id", "type": "string", "required": true, "description": "UUID of the membership record to remove." },
-            { "name": "actor_user_id", "type": "string", "required": false, "description": "Reserved field; attribution is taken from the authenticated token." }
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the target tenant."
+            },
+            {
+              "name": "tenant_member_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the membership record to remove."
+            },
+            {
+              "name": "actor_user_id",
+              "type": "string",
+              "required": false,
+              "description": "Reserved field; attribution is taken from the authenticated token."
+            }
           ],
           "responseFields": [
-            { "name": "removed", "type": "bool", "description": "Always true on success." }
+            {
+              "name": "removed",
+              "type": "bool",
+              "description": "Always true on success."
+            }
           ],
-                    "requestExample": {
+          "requestExample": {
             "tenant_id": "d8b4f2e0-3c5b-4f0a-9c1d-7e2f1a9b4c3d",
             "tenant_member_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
           },
           "responseExample": {
             "removed": true
           },
-"errors": [
-            { "code": "Unauthenticated", "description": "No authenticated actor is bound to the request." },
-            { "code": "PermissionDenied", "description": "The caller cannot manage the target tenant." },
-            { "code": "InvalidArgument", "description": "tenant_id or tenant_member_id is missing or invalid." },
-            { "code": "NotFound", "description": "The tenant or membership record does not exist." },
-            { "code": "Internal", "description": "An unexpected storage or service error occurred." }
+          "errors": [
+            {
+              "code": "Unauthenticated",
+              "description": "No authenticated actor is bound to the request."
+            },
+            {
+              "code": "PermissionDenied",
+              "description": "The caller cannot manage the target tenant."
+            },
+            {
+              "code": "InvalidArgument",
+              "description": "tenant_id or tenant_member_id is missing or invalid."
+            },
+            {
+              "code": "NotFound",
+              "description": "The tenant or membership record does not exist."
+            },
+            {
+              "code": "Internal",
+              "description": "An unexpected storage or service error occurred."
+            }
+          ]
+        }
+      },
+      {
+        "permission": "tenant:owner:invite",
+        "name": "InviteTenantOwner",
+        "request": "InviteTenantOwnerRequest",
+        "response": "InviteTenantOwnerResponse",
+        "details": {
+          "overview": "Emails the invitation that gives a new tenant its first owner.",
+          "notes": [
+            "Only callers of the root tenant can do this.",
+            "Refused when the tenant already has an owner.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
+          ],
+          "requestFields": [
+            {
+              "name": "tenant_id",
+              "type": "string",
+              "required": true,
+              "description": "UUID of the tenant."
+            },
+            {
+              "name": "email",
+              "type": "string",
+              "required": true,
+              "description": "Address of the person who becomes the owner."
+            }
+          ],
+          "responseFields": [
+            {
+              "name": "invite_id",
+              "type": "string",
+              "description": "UUID of the invitation."
+            }
+          ],
+          "requestExample": {
+            "tenant_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            "email": "owner@example.com"
+          },
+          "responseExample": {
+            "invite_id": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec"
+          },
+          "errors": [
+            {
+              "code": "InvalidArgument",
+              "description": "The address is not valid."
+            },
+            {
+              "code": "AlreadyExists",
+              "description": "The tenant already has an owner."
+            },
+            {
+              "code": "NotFound",
+              "description": "The tenant does not exist."
+            }
           ]
         }
       }
@@ -1140,42 +2231,6 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "UUID of the tenant whose settings are being read or updated."
-            },
-            {
-              "name": "config.enabled",
-              "type": "boolean",
-              "required": false,
-              "description": "Master switch for tenant rate limiting."
-            },
-            {
-              "name": "config.requests_per_window",
-              "type": "number",
-              "required": false,
-              "description": "Request budget per window. 1-100000."
-            },
-            {
-              "name": "config.window_duration_seconds",
-              "type": "number",
-              "required": false,
-              "description": "Window length in seconds. 1-3600."
-            },
-            {
-              "name": "config.per_ip",
-              "type": "boolean",
-              "required": false,
-              "description": "Apply the budget per IP instead of per tenant."
-            },
-            {
-              "name": "config.exempt_ips",
-              "type": "array of strings",
-              "required": false,
-              "description": "IP addresses exempt from rate limiting."
-            },
-            {
-              "name": "config.endpoint_overrides",
-              "type": "object",
-              "required": false,
-              "description": "Per-endpoint overrides: keys are endpoint names, values are positive integer budgets."
             }
           ],
           "responseFields": [
@@ -1234,7 +2289,8 @@ export const grpcGroupNav = [
             "The tenant-management boundary applies: the caller must be a system-tenant principal or a member of the target tenant.",
             "The config object is validated with the same per-section rules as the REST surface; unknown fields are rejected and field-level violations are carried in the BadRequest detail.",
             "Updates merge the submitted keys into the stored config; omitted keys keep their previous values.",
-            "The response returns the full config after the merge."
+            "The response returns the full config after the merge.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -1359,36 +2415,6 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "UUID of the tenant whose settings are being read or updated."
-            },
-            {
-              "name": "config.enabled",
-              "type": "boolean",
-              "required": false,
-              "description": "Master switch for the audit log."
-            },
-            {
-              "name": "config.pii_masking",
-              "type": "boolean",
-              "required": false,
-              "description": "Mask personally identifiable information in audit entries."
-            },
-            {
-              "name": "config.retention_days",
-              "type": "number",
-              "required": false,
-              "description": "Audit entry retention in days. 1-3650."
-            },
-            {
-              "name": "config.log_level",
-              "type": "string",
-              "required": false,
-              "description": "One of debug, info, warn, critical."
-            },
-            {
-              "name": "config.event_types",
-              "type": "array of strings",
-              "required": false,
-              "description": "Event types to audit. Each entry must be a non-empty string."
             }
           ],
           "responseFields": [
@@ -1537,7 +2563,8 @@ export const grpcGroupNav = [
               "event_types": []
             }
           }
-        }
+        },
+        "stepUp": true
       },
       {
         "permission": "tenant-setting:read",
@@ -1557,30 +2584,6 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "UUID of the tenant whose settings are being read or updated."
-            },
-            {
-              "name": "config.enabled",
-              "type": "boolean",
-              "required": false,
-              "description": "Master switch for the maintenance window."
-            },
-            {
-              "name": "config.message",
-              "type": "string",
-              "required": false,
-              "description": "User-facing maintenance message. Cannot be empty when present."
-            },
-            {
-              "name": "config.scheduled_start",
-              "type": "string (RFC3339) or null",
-              "required": false,
-              "description": "Optional scheduled start timestamp."
-            },
-            {
-              "name": "config.scheduled_end",
-              "type": "string (RFC3339) or null",
-              "required": false,
-              "description": "Optional scheduled end timestamp. Must be after scheduled_start when both are present."
             }
           ],
           "responseFields": [
@@ -1637,7 +2640,8 @@ export const grpcGroupNav = [
             "The tenant-management boundary applies: the caller must be a system-tenant principal or a member of the target tenant.",
             "The config object is validated with the same per-section rules as the REST surface; unknown fields are rejected and field-level violations are carried in the BadRequest detail.",
             "Updates merge the submitted keys into the stored config; omitted keys keep their previous values.",
-            "The response returns the full config after the merge."
+            "The response returns the full config after the merge.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -1724,7 +2728,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -1781,6 +2785,12 @@ export const grpcGroupNav = [
               "type": "Pagination",
               "required": false,
               "description": "Standard pagination: page, limit, sort_by, sort_order."
+            },
+            {
+              "name": "deleted",
+              "type": "bool",
+              "required": false,
+              "description": "Lists only deleted users instead of the others."
             }
           ],
           "responseFields": [
@@ -2891,9 +3901,8 @@ export const grpcGroupNav = [
         "request": "AssignUserRolesRequest",
         "response": "AssignUserRolesResponse",
         "details": {
-          "overview": "Assigns one or more roles to a user. The acting user must be a user principal carried in the token's on_behalf_of claim \u2014 service tokens cannot assign roles.",
+          "overview": "Assigns one or more roles to a user. A user must be behind the call: a service acting for itself cannot assign roles.",
           "notes": [
-            "Requires a step-up token (acr=2) and an on_behalf_of user actor.",
             "Between 1 and 10 role UUIDs per request.",
             "The escalation guard prevents granting roles the acting user does not hold."
           ],
@@ -3055,7 +4064,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -3112,6 +4121,30 @@ export const grpcGroupNav = [
               "type": "Pagination",
               "required": false,
               "description": "Standard pagination: page, limit, sort_by, sort_order."
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "required": false,
+              "description": "Filter by phone number."
+            },
+            {
+              "name": "city",
+              "type": "string",
+              "required": false,
+              "description": "Filter by city."
+            },
+            {
+              "name": "country",
+              "type": "string",
+              "required": false,
+              "description": "Filter by country."
+            },
+            {
+              "name": "is_default",
+              "type": "bool",
+              "required": false,
+              "description": "Filter by the default profile."
             }
           ],
           "responseFields": [
@@ -3379,6 +4412,42 @@ export const grpcGroupNav = [
               "type": "google.protobuf.Struct",
               "required": false,
               "description": "Free-form profile metadata."
+            },
+            {
+              "name": "suffix",
+              "type": "string",
+              "required": false,
+              "description": "Name suffix, such as Jr."
+            },
+            {
+              "name": "bio",
+              "type": "string",
+              "required": false,
+              "description": "Short text about the person."
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "required": false,
+              "description": "Phone number."
+            },
+            {
+              "name": "address",
+              "type": "string",
+              "required": false,
+              "description": "Street address."
+            },
+            {
+              "name": "city",
+              "type": "string",
+              "required": false,
+              "description": "City."
+            },
+            {
+              "name": "country",
+              "type": "string",
+              "required": false,
+              "description": "Country."
             }
           ],
           "responseFields": [
@@ -3538,6 +4607,42 @@ export const grpcGroupNav = [
               "type": "google.protobuf.Struct",
               "required": false,
               "description": "Free-form profile metadata."
+            },
+            {
+              "name": "suffix",
+              "type": "string",
+              "required": false,
+              "description": "Name suffix, such as Jr."
+            },
+            {
+              "name": "bio",
+              "type": "string",
+              "required": false,
+              "description": "Short text about the person."
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "required": false,
+              "description": "Phone number."
+            },
+            {
+              "name": "address",
+              "type": "string",
+              "required": false,
+              "description": "Street address."
+            },
+            {
+              "name": "city",
+              "type": "string",
+              "required": false,
+              "description": "City."
+            },
+            {
+              "name": "country",
+              "type": "string",
+              "required": false,
+              "description": "Country."
             }
           ],
           "responseFields": [
@@ -3773,7 +4878,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -3848,6 +4953,12 @@ export const grpcGroupNav = [
               "type": "Pagination",
               "required": false,
               "description": "Standard pagination."
+            },
+            {
+              "name": "registered_via",
+              "type": "string",
+              "required": false,
+              "description": "console or dcr (applications that registered themselves). Empty lists both."
             }
           ],
           "responseFields": [
@@ -4047,8 +5158,11 @@ export const grpcGroupNav = [
             }
           ],
           "errors": [
-                        {"code": "Unimplemented", "description": "Always returned: client secrets cannot be retrieved after creation; use RotateClientSecret to issue a new one."},
-{
+            {
+              "code": "Unimplemented",
+              "description": "Always returned: client secrets cannot be retrieved after creation; use RotateClientSecret to issue a new one."
+            },
+            {
               "code": "Unauthenticated",
               "description": "No authenticated actor is bound to the request."
             },
@@ -4244,7 +5358,6 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Creates a client in the named tenant and returns its credentials exactly once. The create is replay-guarded: a retry after a lost response returns the original credentials instead of stranding a secret.",
           "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "The OAuth matrix is validated on write: auth method none only for public clients, secret methods require a secret, private_key_jwt requires jwks or jwks_uri, client_credentials requires client authentication and a non-empty allowed_scopes.",
             "allow_registration defaults to true when omitted."
           ],
@@ -4314,6 +5427,18 @@ export const grpcGroupNav = [
               "type": "string",
               "required": false,
               "description": "Reserved field; attribution is taken from the authenticated token, never from the body."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
+            },
+            {
+              "name": "service_id",
+              "type": "string",
+              "required": false,
+              "description": "Service that the client acts as. The service must be active and in the same tenant, and the client must be of the m2m type."
             }
           ],
           "responseFields": [
@@ -4411,7 +5536,6 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Updates a client's fields in the named tenant. An omitted config means leave it unchanged.",
           "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "The same DTO validation and OAuth matrix rules as creation apply."
           ],
           "requestFields": [
@@ -4480,6 +5604,12 @@ export const grpcGroupNav = [
               "type": "string",
               "required": false,
               "description": "Reserved field; attribution is taken from the authenticated token, never from the body."
+            },
+            {
+              "name": "service_id",
+              "type": "string",
+              "required": false,
+              "description": "Service that the client acts as. Leave it out to change nothing; an empty text removes the link."
             }
           ],
           "responseFields": [
@@ -4544,9 +5674,7 @@ export const grpcGroupNav = [
         "response": "SetClientStatusResponse",
         "details": {
           "overview": "Changes a client's status to the explicitly requested value.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -4631,9 +5759,7 @@ export const grpcGroupNav = [
         "response": "DeleteClientResponse",
         "details": {
           "overview": "Soft-deletes a client in the named tenant.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -4796,9 +5922,7 @@ export const grpcGroupNav = [
         "response": "CreateClientURIResponse",
         "details": {
           "overview": "Attaches a URI record to a client.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -4894,9 +6018,7 @@ export const grpcGroupNav = [
         "response": "UpdateClientURIResponse",
         "details": {
           "overview": "Updates an existing URI record's value and type.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -4999,9 +6121,7 @@ export const grpcGroupNav = [
         "response": "DeleteClientURIResponse",
         "details": {
           "overview": "Removes a URI record from a client.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -5204,9 +6324,7 @@ export const grpcGroupNav = [
         "response": "AddClientAPIsResponse",
         "details": {
           "overview": "Assigns one or more APIs to a client. The mutation is refused without an actor holding an identity in the tenant.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -5281,9 +6399,7 @@ export const grpcGroupNav = [
         "response": "RemoveClientAPIResponse",
         "details": {
           "overview": "Removes an API assignment from a client.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -5455,9 +6571,7 @@ export const grpcGroupNav = [
         "response": "AddClientAPIPermissionsResponse",
         "details": {
           "overview": "Grants one or more permissions under an assigned API to the client.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -5539,9 +6653,7 @@ export const grpcGroupNav = [
         "response": "RemoveClientAPIPermissionResponse",
         "details": {
           "overview": "Revokes a single permission under an assigned API from the client.",
-          "notes": [
-            "Every mutating RPC requires a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed."
-          ],
+          "notes": [],
           "requestFields": [
             {
               "name": "tenant_id",
@@ -5613,7 +6725,7 @@ export const grpcGroupNav = [
             "message": "Permission removed from auth client API successfully"
           }
         }
-      },
+      }
     ]
   },
   {
@@ -5991,6 +7103,12 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "One of active, maintenance, deprecated, inactive."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
             }
           ],
           "responseFields": [
@@ -6055,7 +7173,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Replaces a service's fields. Renaming or disabling a service redirects or blanks the authorization rules a running workload enforces.",
           "notes": [
-            "System services cannot be updated."
+            "System services cannot be updated.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -6164,7 +7283,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Updates only a service's status. Disabling a service stops it from fetching policy bundles and blanks the authorization rules its workload enforces.",
           "notes": [
-            "System service status cannot be updated."
+            "System service status cannot be updated.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -6245,7 +7365,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Soft-deletes a service, cascading to its APIs and their permissions in the same transaction.",
           "notes": [
-            "System services cannot be deleted."
+            "System services cannot be deleted.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -6389,7 +7510,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Unbinds a policy from a service. Dropping a deny policy changes what the workload allows.",
           "notes": [
-            "Idempotent: removing an assignment that does not exist still succeeds."
+            "Idempotent: removing an assignment that does not exist still succeeds.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -6449,7 +7571,7 @@ export const grpcGroupNav = [
             "removed": true
           }
         }
-      },
+      }
     ]
   },
   {
@@ -6747,6 +7869,18 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "UUID of the owning service."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
+            },
+            {
+              "name": "identifier",
+              "type": "string",
+              "required": false,
+              "description": "The audience of the API: an absolute https address or a urn. Empty creates one for you."
             }
           ],
           "responseFields": [
@@ -6822,7 +7956,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Replaces an API resource definition. Because the identifier is the audience that token issuance and permission scoping resolve against, editing an existing API is sensitive.",
           "notes": [
-            "System APIs cannot be updated."
+            "System APIs cannot be updated.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -6942,7 +8077,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Updates only an API's status. Deactivating an API stops its permissions from being issuable in tokens.",
           "notes": [
-            "System API status cannot be updated."
+            "System API status cannot be updated.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -7034,7 +8170,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Soft-deletes an API resource definition. All permissions belonging to the API within the tenant are soft-deleted in the same transaction.",
           "notes": [
-            "System APIs cannot be deleted."
+            "System APIs cannot be deleted.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -7110,7 +8247,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -7400,6 +8537,12 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "UUID of the owning API resource. Immutable after creation."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
             }
           ],
           "responseFields": [
@@ -7471,7 +8614,8 @@ export const grpcGroupNav = [
           "overview": "Updates a permission's name, description, and status. Renaming a permission re-points every existing role grant at a different guard.",
           "notes": [
             "System permissions cannot be updated.",
-            "The API association cannot be changed."
+            "The API association cannot be changed.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -7573,7 +8717,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Updates only a permission's status. Deactivating a permission revokes it everywhere at once.",
           "notes": [
-            "System permissions cannot be modified."
+            "System permissions cannot be modified.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -7661,7 +8806,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Soft-deletes a permission. Every role that held the permission loses it.",
           "notes": [
-            "System permissions cannot be deleted."
+            "System permissions cannot be deleted.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -7733,7 +8879,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -7831,7 +8977,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -7914,7 +9060,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -7949,14 +9095,12 @@ export const grpcGroupNav = [
       },
       {
         "permission": "role:create",
-        "actorRequired": true,
         "name": "CreateRole",
         "request": "CreateRoleRequest",
         "response": "CreateRoleResponse",
         "details": {
           "overview": "Creates a role in the named tenant. A newly created role grants nothing until permissions are attached.",
           "notes": [
-            "Role mutations require a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "is_default and is_system are always false for roles created through this RPC.",
             "Role names are unique per tenant."
           ],
@@ -7990,6 +9134,12 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "One of active or inactive."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
             }
           ],
           "responseFields": [
@@ -8006,7 +9156,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -8043,14 +9193,12 @@ export const grpcGroupNav = [
       },
       {
         "permission": "role:update",
-        "actorRequired": true,
         "name": "UpdateRole",
         "request": "UpdateRoleRequest",
         "response": "UpdateRoleResponse",
         "details": {
           "overview": "Updates a role's name, description, and status in the named tenant.",
           "notes": [
-            "Role mutations require a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "System roles cannot be updated.",
             "The default and system flags cannot be changed through this RPC."
           ],
@@ -8106,7 +9254,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -8151,7 +9299,6 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Updates only a role's status. Deactivating a role removes what it grants everywhere it is assigned.",
           "notes": [
-            "Role mutations require a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "System roles cannot be updated, and the tenant default role cannot be deactivated."
           ],
           "requestFields": [
@@ -8194,7 +9341,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -8226,7 +9373,8 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-10T09:00:00Z"
             }
           }
-        }
+        },
+        "stepUp": true
       },
       {
         "permission": "role:delete",
@@ -8237,7 +9385,6 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Soft-deletes a role in the named tenant. Assignments referencing the role stop granting.",
           "notes": [
-            "Role mutations require a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "System roles and the tenant default role cannot be deleted."
           ],
           "requestFields": [
@@ -8274,7 +9421,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -8305,7 +9452,8 @@ export const grpcGroupNav = [
               "updated_at": "2026-08-10T09:00:00Z"
             }
           }
-        }
+        },
+        "stepUp": true
       },
       {
         "permission": "role:read",
@@ -8362,7 +9510,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -8408,14 +9556,12 @@ export const grpcGroupNav = [
       },
       {
         "permission": "role:permission:create",
-        "actorRequired": true,
         "name": "AddRolePermissions",
         "request": "AddRolePermissionsRequest",
         "response": "AddRolePermissionsResponse",
         "details": {
           "overview": "Attaches permissions to a role. This is the privilege-escalation edge: the actor may not attach an elevated permission they do not themselves hold.",
           "notes": [
-            "Role mutations require a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "Between 1 and 200 permission UUIDs per request.",
             "System roles cannot be modified.",
             "Idempotent: already-existing associations are skipped."
@@ -8460,7 +9606,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -8509,14 +9655,12 @@ export const grpcGroupNav = [
       },
       {
         "permission": "role:permission:delete",
-        "actorRequired": true,
         "name": "RemoveRolePermission",
         "request": "RemoveRolePermissionRequest",
         "response": "RemoveRolePermissionResponse",
         "details": {
           "overview": "Detaches a single permission from a role. Idempotent: removing an association that does not exist still succeeds.",
           "notes": [
-            "Role mutations require a user actor carried in the token's on_behalf_of claim; service tokens without an actor fail closed.",
             "System roles cannot be modified."
           ],
           "requestFields": [
@@ -8559,7 +9703,7 @@ export const grpcGroupNav = [
             },
             {
               "code": "PermissionDenied",
-              "description": "The caller's policy does not allow the mapped permission, or an on_behalf_of actor is required and missing."
+              "description": "The caller's policy does not allow the mapped permission."
             },
             {
               "code": "InvalidArgument",
@@ -8592,7 +9736,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -9006,6 +10150,12 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "One of active or inactive."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
             }
           ],
           "responseFields": [
@@ -9095,7 +10245,8 @@ export const grpcGroupNav = [
           "overview": "Replaces a policy in the named tenant. A policy document IS the authorization decision for every service it is bound to.",
           "notes": [
             "System policies cannot be updated.",
-            "Every update snapshots the before-state into append-only version history."
+            "Every update snapshots the before-state into append-only version history.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -9228,7 +10379,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Updates only a policy's status. Deactivating a policy stops it from being included in the policy bundles served to bound services.",
           "notes": [
-            "System policy status cannot be updated."
+            "System policy status cannot be updated.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -9320,7 +10472,8 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Soft-deletes a policy in the named tenant. Bound services stop receiving the policy in their bundles.",
           "notes": [
-            "System policies cannot be deleted."
+            "System policies cannot be deleted.",
+            "When a user is behind the call, that user needs a step-up (acr=2). A service acting for itself does not."
           ],
           "requestFields": [
             {
@@ -9396,7 +10549,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -9697,6 +10850,12 @@ export const grpcGroupNav = [
               "type": "optional bool",
               "required": false,
               "description": "Whether the trust rule is live."
+            },
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "A UUID that you choose once for this create. Sending the same request again within 24 hours returns the first answer and creates nothing."
             }
           ],
           "responseFields": [
@@ -9996,7 +11155,7 @@ export const grpcGroupNav = [
             }
           }
         }
-      },
+      }
     ]
   },
   {
@@ -10014,7 +11173,7 @@ export const grpcGroupNav = [
         "details": {
           "overview": "Evaluates a single authorization decision for the calling service principal against its policy bundle. Wildcards are supported on both action and resource; deny wins; unknown document versions or effects fail closed.",
           "notes": [
-            "The caller supplies only the question (action + resource). The principal and tenant come from the signed token \u2014 the body-supplied principal is ignored.",
+            "The caller supplies only the question (action + resource). The principal and tenant come from the signed token — the body-supplied principal is ignored.",
             "A statement matches only when BOTH action and resource match; document version must be exactly v1.",
             "Deny responses are still a successful RPC: the decision lives in allowed/reason.",
             "The mapped permission is empty, so any authenticated service principal may call this RPC."
@@ -10037,6 +11196,12 @@ export const grpcGroupNav = [
               "type": "string",
               "required": true,
               "description": "The resource being asked about, e.g. billing-api. Wildcards supported."
+            },
+            {
+              "name": "principal_type",
+              "type": "string",
+              "required": false,
+              "description": "service (default), where principal is the name of a service, or user, where principal is the UUID of a user."
             }
           ],
           "responseFields": [
@@ -10049,6 +11214,16 @@ export const grpcGroupNav = [
               "name": "reason",
               "type": "string",
               "description": "Why the decision was made: matched allow, explicit deny, no matching allow, missing action or resource, policy document version is not supported, policy statement has an unrecognised effect, or principal bundle unavailable."
+            },
+            {
+              "name": "policy_version",
+              "type": "string",
+              "description": "Version of the policies that were read."
+            },
+            {
+              "name": "matched_statements",
+              "type": "string[]",
+              "description": "IDs of the statements that decided."
             }
           ],
           "errors": [
@@ -10074,7 +11249,7 @@ export const grpcGroupNav = [
             "reason": "matched allow"
           }
         }
-      },
+      }
     ]
   },
   {
@@ -10195,7 +11370,7 @@ export const grpcGroupNav = [
             "jti": "9d1d5b4d-3a4c-4f0a-9c1d-7e2f1a9b4c3d"
           }
         }
-      },
+      }
     ]
   },
   {
@@ -10285,13 +11460,9 @@ export const grpcGroupNav = [
             "status": "SERVING"
           }
         }
-      },
+      }
     ]
   }
 ];
 
 export const grpcRpcCount = grpcGroupNav.reduce((total, group) => total + group.rpcCount, 0);
-
-export const defaultGrpcGroupSlug = grpcGroupNav[0]?.slug || null;
-
-export const findGrpcGroupNav = (slug) => grpcGroupNav.find((group) => group.slug === slug) || grpcGroupNav[0] || null;

@@ -1,31 +1,33 @@
-# Hosted Login Flow
+# What happens at sign-in
 
-Hosted login is the default browser integration model for external applications.
+Follow one sign-in from the first click to the last, to see who does what.
 
-## Flow
+## Step by step
 
-1. The external app creates an OAuth authorization request.
-2. The browser is sent to Auth's hosted identity UI.
-3. Auth resolves the tenant and client from the request and host.
-4. Auth displays login methods allowed for that client.
-5. The user signs in with password, magic link, SMS, passkey, MFA, or an attached external provider.
-6. Auth handles consent when the client requires it.
-7. Auth redirects back to the app's callback URI with an authorization code.
-8. The app exchanges the code for tokens.
-9. The app verifies tokens and starts its own application session.
+1. Jane opens the web shop and chooses **Sign in**.
+2. The shop makes a random `state` and a PKCE code, keeps them, and sends the browser to Auth.
+3. Auth finds the tenant from the address, and the application from `client_id`. It checks the return address. If that is wrong, it stops here and says so, and never sends anybody to an unknown place.
+4. If Jane is still signed in from another app, Auth skips to step 7.
+5. The sign-in page opens, with the look of the shop and only the ways to sign in that the shop allows.
+6. Jane signs in, with a second factor if your rules ask for one.
+7. If the shop needs consent and has not got it yet, Jane sees what it wants to know.
+8. Auth sends the browser back to the shop, with a code that works once.
+9. The server of the shop exchanges the code for tokens. The browser never sees this.
+10. The shop checks the tokens and starts its own session. Jane is in.
 
-## Tenant And Client Context
+## Two sessions
 
-External apps use `client_id` on OAuth paths. The hosted identity UI uses public tenant/client lookup to render the correct branding, client name, login methods, and registration context.
+After this, Jane has a session with Auth and one with the shop. They end separately.
 
-## MFA And Step-Up
+- When Jane signs out of the shop, the shop should also send her to the [end-session address](#oauth-oidc). Otherwise the next click on **Sign in** brings her straight back in.
+- When an administrator closes the account, Auth ends its own session and tells every app that registered a back-channel logout address.
 
-Login can require MFA based on tenant policy and user enrollment. Sensitive account actions can require step-up, which is a fresh MFA proof rather than a full re-login.
+## Why a page of its own
 
-## Registration
+- Your app never touches a password, so it cannot lose one.
+- A new way to sign in works in all your apps on the day you turn it on.
+- People learn one page, on one address, and notice a fake one.
 
-Registration can be open, invite-driven, or governed by registration flows. Registration flows can assign roles and determine how the user enters the tenant.
+## Use your own address
 
-## Consent
-
-When consent is required, Auth creates a consent challenge and the hosted identity UI collects the user's decision before continuing the authorization request.
+The page is at `https://identity.auth.example.com`, or whatever you set as `APP_FRONTEND_IDENTITY_HOSTNAME`. Other tenants get their name in front. The [look](#branding) is yours too.

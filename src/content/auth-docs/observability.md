@@ -1,47 +1,55 @@
 # Observability
 
-Auth exposes logs, traces, metrics, probes, and event streams for operations.
+How to see whether Auth is well, and what it is doing.
 
-## Health And Readiness
+## Health
 
-- `/health`
-- `/healthz`
-- `/ready`
-- `/readyz`
-- `/livez`
+| Address | Question | Use it for |
+|---|---|---|
+| `/livez` | Is it running? | Restart it when this fails |
+| `/readyz` | Can it work? It checks PostgreSQL, Redis and the keys. | Send it traffic only when this is `200` |
 
-These aliases are available on the public, internal, and management routers where mounted.
+Ask them on port 8082, which stays inside your network. There, `/readyz` also names the part that fails.
 
 ## Metrics
 
-Prometheus metrics are served from the management surface at `/metrics`.
+Prometheus finds them at `/metrics` on port 8082. They are always on.
 
-Important built-in metric families include:
+| Metric | Watch it because |
+|---|---|
+| `http_server_request_duration_seconds` | Shows how many requests there are, how long they take, and errors |
+| `auth_events_total` | Many failed sign-ins mean somebody is guessing, or something broke |
+| `security_denials_total` | Refused access, limits and blocked addresses |
+| `audit_write_failures_total` | **Must stay 0.** Otherwise the audit log has a gap. |
+| `jti_denylist_fallbacks_total` | Redis does not answer, and PostgreSQL does its work |
+| `build_info` | Which version is running |
 
-- `build_info`: version and build metadata.
-- `auth_events_total`: authentication and authorization event counter.
-- `security_denials_total`: rate-limit, permission, and IP-denial counter.
-- `audit_write_failures_total`: management audit write failure counter.
+A good start for alerts:
 
-## OpenTelemetry
-
-Set `OTEL_ENABLED=true` to enable tracing and OTLP log export. Auth uses standard `OTEL_*` environment variables for exporter endpoint, headers, TLS, and related OpenTelemetry SDK behavior.
-
-Common values:
-
-- `OTEL_ENABLED`
-- `OTEL_SERVICE_NAME`
-- `OTEL_EXPORTER_OTLP_ENDPOINT`
-- `OTEL_EXPORTER_OTLP_HEADERS`
+- `/readyz` fails for more than a minute
+- `audit_write_failures_total` goes up
+- Failed sign-ins are far above normal
+- More than one in a hundred requests ends with a `5xx`
 
 ## Logs
 
-Auth uses structured logging and includes request/security context where available. When OpenTelemetry is enabled, logs can be exported over OTLP.
+Auth writes one JSON line for each event to its standard output. Your container platform collects them.
 
-## Correlation
+```bash
+docker logs auth 2>&1 | jq 'select(.level == "ERROR")'
+```
 
-Use request IDs, trace IDs, span IDs, auth events, and management audit records together when investigating identity or authorization behavior.
+Passwords, tokens and codes are never written. `LOG_LEVEL` sets how much you see.
 
-## Operational Workers
+## Traces
 
-Auth event retention, tenant retention, OAuth cleanup, data erasure, auth-event partition management, signing-key rotation, secret refresh, and optional gRPC serving all run from the same process lifecycle. Worker errors are emitted through structured logs and, when enabled, OpenTelemetry log export.
+Traces show where the time of a request goes. Send them, together with the logs, to any system that speaks OpenTelemetry:
+
+```env
+OTEL_ENABLED=true
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+```
+
+## Follow one request
+
+Every answer has a request ID in the header `X-Request-ID`. The same ID is in the server log and in the [audit log](#audit), next to the trace ID. When somebody reports a problem, ask for it first.

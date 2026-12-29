@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const management = "Internal management API";
 
@@ -2670,6 +2671,12 @@ const group = {
               "type": "integer",
               "required": false,
               "description": "Ignored: the tenant is taken from the token claims."
+            },
+            {
+              "name": "principal_type",
+              "type": "string",
+              "required": false,
+              "description": "\"service\" (default), where principal is the name of a service, or \"user\", where principal is the UUID of a user."
             }
           ],
           "example": {
@@ -2722,7 +2729,48 @@ const group = {
           internalErrorResponse
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "GET",
+      "path": "/policies/{policy_uuid}/roles",
+      "summary": "List the roles a policy is attached to.",
+      "overview": "Shows who is affected when you change the policy.",
+      "permission": "policy:read",
+      "parameters": [
+        [
+          "policy_uuid",
+          "uuid",
+          true,
+          "Public UUID of the policy."
+        ]
+      ],
+      "done": "The roles were returned.",
+      "data": [
+        {
+          "role_id": "0198b91f-b129-7ad1-a5b2-37d18ad0e2ec",
+          "name": "support",
+          "description": "People who answer customers.",
+          "is_default": false,
+          "is_system": false,
+          "status": "active",
+          "created_at": "2026-12-30T04:12:00Z",
+          "updated_at": "2026-12-30T04:12:00Z"
+        }
+      ],
+      "message": "Policy roles fetched successfully",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid policy UUID",
+          "The policy UUID is not valid."
+        ],
+        [
+          "404 Not Found",
+          "Policy not found",
+          "The policy does not exist in the tenant of the caller."
+        ]
+      ]
+    })
   ]
 };
 

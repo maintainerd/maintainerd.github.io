@@ -1,4 +1,5 @@
 // Endpoint details for this Auth API section.
+import { endpoint } from "./endpoint.js";
 
 const publicIdentity = "Public identity API";
 
@@ -360,6 +361,12 @@ const group = {
             {
               ...otpField,
               "description": "Verification code from the email. Must be between 4 and 12 characters."
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "required": false,
+              "description": "The phone number given at sign-up. It is only kept when it is sent again here."
             }
           ],
           "example": {
@@ -401,7 +408,14 @@ const group = {
         "requestBody": {
           "type": "JSON object",
           "description": "Password recovery request payload.",
-          "fields": [emailField],
+          "fields": [emailField,
+            {
+              "name": "request_id",
+              "type": "string",
+              "required": false,
+              "description": "The sign-in request to return to after the reset."
+            }
+          ],
           "example": {
             "email": "alex@example.com"
           }
@@ -786,7 +800,15 @@ const group = {
           "The signed link must contain client_id and must not contain tenant_id.",
           "A successful link can return tokens immediately or an MFA challenge, depending on tenant policy."
         ],
-        "parameters": [signedTokenParameter, clientIdParameter, signedExpiresParameter, signedSigParameter],
+        "parameters": [signedTokenParameter, clientIdParameter, signedExpiresParameter, signedSigParameter,
+            {
+              "name": "tenant_id",
+              "in": "query",
+              "type": "string",
+              "required": false,
+              "description": "Carried by links that name a tenant instead of an application."
+            }
+          ],
         "headers": [jsonAcceptHeader, tokenDeliveryHeader, noAuthHeader],
         "requestBody": emptyBody,
         "responses": [
@@ -836,8 +858,8 @@ const group = {
             {
               "name": "username",
               "type": "string",
-              "required": true,
-              "description": "Username, 1-255 characters. Allowed characters are letters, digits, dot, underscore, and hyphen."
+              "required": false,
+              "description": "Optional when an email is given; the server then makes one from the email. Up to 255 characters: letters, digits, dot, underscore and hyphen, or the email address of the account itself."
             },
             {
               "name": "fullname",
@@ -930,8 +952,8 @@ const group = {
             {
               "name": "username",
               "type": "string",
-              "required": true,
-              "description": "Username for the invited user. Must be 255 characters or less."
+              "required": false,
+              "description": "Optional; the server makes one from the email of the invitation. Up to 255 characters."
             },
             {
               "name": "password",
@@ -1149,7 +1171,237 @@ const group = {
           internalErrorResponse
         ]
       }
-    }
+    },
+    endpoint({
+      "method": "GET",
+      "path": "/account-link/{token}",
+      "summary": "Show the account that is about to be connected.",
+      "overview": "When somebody signs in with a provider whose email belongs to an existing account, Auth asks before it connects the two. This call describes the account of the provider.",
+      "open": true,
+      "notes": [
+        "Only the browser that started the sign-in gets an answer."
+      ],
+      "parameters": [
+        [
+          "token",
+          "string",
+          true,
+          "Token of the link request."
+        ]
+      ],
+      "done": "The account of the provider was described.",
+      "result": {
+        "success": true,
+        "data": {
+          "provider": "google",
+          "provider_name": "Google",
+          "email": "jane@example.com",
+          "display_name": "Jane Admin",
+          "expires_at": "2026-12-30T04:12:00Z"
+        },
+        "message": ""
+      },
+      "errors": [
+        [
+          "403 Forbidden",
+          "Forbidden",
+          "The request is unknown, finished, or belongs to another browser."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/password/check",
+      "summary": "Check a password against the rules of the tenant.",
+      "overview": "Applies the same rules as sign-up, reset and change, so a form can show what is missing while somebody types.",
+      "open": true,
+      "notes": [
+        "The search in known leaks is not part of this check.",
+        "The password is not written to any log."
+      ],
+      "query": [
+        [
+          "client_id",
+          "string",
+          true,
+          "Identifier of the application that the person signs in to."
+        ]
+      ],
+      "body": "The password, and who it is for.",
+      "fields": [
+        [
+          "password",
+          "string",
+          true,
+          "The password to check."
+        ],
+        [
+          "email",
+          "string",
+          false,
+          "The password may not contain it."
+        ],
+        [
+          "username",
+          "string",
+          false,
+          "The password may not contain it."
+        ]
+      ],
+      "example": {
+        "password": "correct horse battery staple",
+        "email": "jane@example.com"
+      },
+      "done": "The password was checked.",
+      "data": {
+        "valid": true,
+        "strength_score": 4,
+        "min_strength_score": 3
+      },
+      "message": "Password checked",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Public password check requires client_id and does not accept tenant_id",
+          "The application is missing."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/reset-password/context",
+      "summary": "Name the account of a reset link.",
+      "overview": "Tells the reset form whose password is about to change, so a password manager can save it for the right account. The link stays valid.",
+      "open": true,
+      "query": [
+        [
+          "client_id",
+          "string",
+          true,
+          "Identifier of the application that the person signs in to."
+        ],
+        [
+          "token",
+          "string",
+          true,
+          "Token of the reset link."
+        ],
+        [
+          "expires",
+          "string",
+          true,
+          "Expiry of the reset link."
+        ],
+        [
+          "sig",
+          "string",
+          true,
+          "Signature of the reset link."
+        ],
+        [
+          "request_id",
+          "string",
+          false,
+          "Sign-in request to return to. Send it when the link has it."
+        ]
+      ],
+      "body": "An empty JSON object.",
+      "example": {},
+      "done": "The link is valid.",
+      "data": {
+        "username": "jane.admin",
+        "email": "jane@example.com"
+      },
+      "message": "Reset link is valid",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid or expired reset link",
+          "The signature is not valid."
+        ],
+        [
+          "401 Unauthorized",
+          "Invalid or expired reset link",
+          "The token is unknown, used or too old, or the account is closed."
+        ],
+        [
+          "429 Too Many Requests",
+          "Too many requests. Please try again later.",
+          "Too many tries."
+        ]
+      ]
+    }),
+    endpoint({
+      "method": "POST",
+      "path": "/login/password-change",
+      "summary": "Finish a required password change and sign in.",
+      "overview": "A sign-in that answers with require_password_change also returns password_change_params. Send them here with the new password. The person is then signed in, without a second factor for the second time.",
+      "open": true,
+      "notes": [
+        "The link of a password reset email is refused here.",
+        "With X-Token-Delivery: cookie the session is set as cookies."
+      ],
+      "query": [
+        [
+          "client_id",
+          "string",
+          true,
+          "Identifier of the application that the person signs in to."
+        ],
+        [
+          "token",
+          "string",
+          true,
+          "From password_change_params."
+        ],
+        [
+          "amr",
+          "string",
+          true,
+          "From password_change_params."
+        ],
+        [
+          "expires",
+          "string",
+          true,
+          "From password_change_params."
+        ],
+        [
+          "sig",
+          "string",
+          true,
+          "From password_change_params."
+        ]
+      ],
+      "body": "The new password.",
+      "fields": [
+        [
+          "new_password",
+          "string",
+          true,
+          "It must follow the password rules of the tenant."
+        ]
+      ],
+      "example": {
+        "new_password": "a new long password"
+      },
+      "done": "The password was changed and the session was created.",
+      "data": {
+        "access_token": "eyJ...",
+        "id_token": "eyJ...",
+        "refresh_token": "...",
+        "expires_in": 900,
+        "token_type": "Bearer"
+      },
+      "message": "Password changed",
+      "errors": [
+        [
+          "400 Bad Request",
+          "Invalid or expired reset link",
+          "The ticket is wrong or too old, or the password breaks a rule."
+        ]
+      ]
+    })
   ]
 };
 

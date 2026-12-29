@@ -411,6 +411,7 @@ const group = {
     {
       "method": "GET",
       "path": "/invite",
+      "id": "invites-get-invite-public",
       "summary": "Read public invitation context from an invite token.",
       "surface": publicIdentity,
       "details": {

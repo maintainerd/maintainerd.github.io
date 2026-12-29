@@ -1,49 +1,28 @@
-# Federated Login Per Client
+# A provider for one application
 
-Use this workflow when a tenant wants a specific external application to offer a social, enterprise, OIDC/OAuth2, or SAML login option.
+You may want Google in the web shop, but only the company login in the admin tool. Every application decides for itself which ways to sign in it shows.
 
-## 1. Create The Identity Provider
+## Set it up
 
-In the console, create an identity provider for the tenant.
+1. [Connect the provider](#identity-providers) to your tenant, if you have not done it yet.
+2. Open the application in the console and go to the **Identity Providers** tab.
+3. Choose **Connect provider** and pick one or more.
+4. Set the order of the buttons.
 
-For OIDC/OAuth2 providers, prepare:
+To take one away, choose **Disconnect** in the same list. The provider itself stays, for your other applications.
 
-- Issuer or authorization/token/UserInfo endpoints.
-- Provider client ID.
-- Provider client secret.
-- Scopes.
-- Attribute mappings.
-- Email domains for home-realm discovery when needed.
-- Allowed audiences when accepting upstream tokens.
-- JIT provisioning and token federation settings.
+## Check it
 
-For SAML providers, prepare:
+Open your app and sign in. The page shows the look of this application, and only the providers you connected.
 
-- Entity ID.
-- SSO URL.
-- Optional SLO URL.
-- Signing certificate.
-- NameID format.
-- Attribute mappings.
-- Service provider metadata or ACS URL from Auth.
+## Only the login of a company
 
-## 2. Test The Provider
+Disconnect the built-in provider from the application. People then cannot use a password there any more. Test it with your own account first, and keep another way into the console for yourself.
 
-Use the console's provider connection test before assigning the provider to a client. Confirm that discovery, metadata, signing keys, or SAML metadata resolve as expected.
+## Skip the page
 
-## 3. Attach The Provider To A Client
+If there is only one way to sign in, your app can go straight to it. Add `idp_hint` with the identifier of the provider to the sign-in request:
 
-Open the OAuth client and enable the provider for that client. Auth's public connections endpoint returns only the login methods allowed for the selected client, so the hosted login page can show provider choices per app.
-
-## 4. Verify The Login Screen
-
-Start an authorization request with the target `client_id`. The hosted login page should show:
-
-- The tenant branding.
-- The app/client display name.
-- Built-in login methods allowed for the client.
-- The newly attached external provider.
-
-## 5. Account Linking
-
-If the upstream identity matches an existing user, Auth can link the external identity to that account. Users can also manage linked identities from the identity account surface.
+```text
+https://identity.auth.example.com/oauth/authorize?…&idp_hint=acme-sso
+```
