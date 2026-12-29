@@ -3,88 +3,91 @@ export const docsGroups = [
     label: "Start",
     sections: [
       ["introduction", "Introduction"],
+      ["quickstart", "Quick start"],
+      ["setup", "First setup"],
       ["feature-inventory", "Features"],
-      ["identity-types", "Identity types"],
-      ["quickstart", "Quickstart"],
-      ["setup", "Setup"]
+      ["identity-types", "The words we use"]
     ]
   },
   {
-    label: "Production configuration",
+    label: "Connect your app",
     sections: [
-      ["deployment", "Deployment"],
-      ["environment", "Environment variables"],
-      ["secrets", "Secrets & keys"],
-      ["database-redis", "Database & Redis"],
-      ["surfaces-hostnames", "Hostnames & tenant URLs"],
-      ["transport-security", "Transport security"],
-      ["messaging", "Messaging"],
-      ["system-defaults", "System defaults"]
+      ["developer-integration", "Overview"],
+      ["external-app-setup", "Connect your app"],
+      ["spa", "Single-page app"],
+      ["web-app", "Web app with a server"],
+      ["native", "Mobile and desktop app"],
+      ["m2m", "Service or job"],
+      ["protect-api", "Protect an API"],
+      ["hosted-login-flow", "What happens at sign-in"],
+      ["example-workflows", "Examples"]
     ]
   },
   {
-    label: "Tenants and users",
+    label: "People and tenants",
     sections: [
-      ["tenants-members", "Tenants & members"],
-      ["users-invites", "Users & invites"],
+      ["tenants-members", "Tenants and members"],
+      ["users-invites", "Users and invitations"],
       ["registration-flows", "Registration flows"],
-      ["login-registration", "Login & registration"],
-      ["account", "Account self-service"],
-      ["mfa", "MFA & step-up"]
+      ["login-registration", "Signing in and signing up"],
+      ["mfa", "Second factor and step-up"],
+      ["account", "Account pages"]
     ]
   },
   {
-    label: "Applications and federation",
+    label: "Applications and providers",
     sections: [
-      ["clients", "Applications & clients"],
-      ["identity-providers", "Identity providers"],
-      ["federated-login-client", "Federated login"],
-      ["hosted-login-flow", "Hosted login flow"],
-      ["oauth-oidc", "OAuth & OIDC"],
-      ["tokens-sessions", "Tokens & sessions"],
-      ["protect-api", "Protect an API"]
-    ]
-  },
-  {
-    label: "Authorization",
-    sections: [
-      ["authorization-model", "Authorization model"],
-      ["policies", "Policies"],
-      ["resources", "Services, APIs & permissions"],
-      ["service-auth", "Service auth"],
+      ["clients", "Applications"],
+      ["identity-providers", "Sign-in providers"],
+      ["federated-login-client", "A provider for one app"],
       ["workload-identity", "Workload identity"]
     ]
   },
   {
-    label: "Developer integration",
+    label: "Permissions",
     sections: [
-      ["developer-integration", "Integration overview"],
-      ["external-app-setup", "External app setup"],
-      ["example-workflows", "Example workflows"],
-      ["api-map", "API map"],
-      ["grpc", "gRPC"]
+      ["authorization-model", "Authorization model"],
+      ["resources", "Services, APIs, permissions"],
+      ["policies", "Policies"],
+      ["service-auth", "Service authorization"]
     ]
   },
   {
-    label: "Operations",
+    label: "Security and look",
     sections: [
-      ["events-webhooks", "Events & webhooks"],
-      ["audit", "Auth events"],
       ["security", "Security controls"],
+      ["branding", "Branding and templates"],
+      ["messaging", "Email and SMS"],
+      ["audit", "Logs"],
+      ["events-webhooks", "Events and webhooks"]
+    ]
+  },
+  {
+    label: "Run it",
+    sections: [
+      ["deployment", "Deployment"],
+      ["environment", "Environment variables"],
+      ["secrets", "Secrets and keys"],
+      ["database-redis", "Database and Redis"],
+      ["surfaces-hostnames", "Hostnames and tenants"],
+      ["transport-security", "Transport security"],
       ["observability", "Observability"],
-      ["data-lifecycle", "Data lifecycle"],
-      ["branding", "Branding & templates"],
-      ["control-plane", "Control plane"],
-      ["lifecycle-runners", "Lifecycle runners"],
+      ["data-lifecycle", "Data and deletion"],
+      ["lifecycle-runners", "Background work"],
       ["troubleshooting", "Troubleshooting"]
     ]
   },
   {
     label: "Reference",
     sections: [
+      ["oauth-oidc", "OAuth and OpenID Connect"],
+      ["tokens-sessions", "Tokens and sessions"],
+      ["api-map", "API map"],
+      ["grpc", "gRPC"],
+      ["control-plane", "Control plane"],
+      ["system-defaults", "What a new tenant has"],
       ["architecture", "Architecture"],
       ["glossary", "Glossary"]
     ]
   }
 ];
-

@@ -78,7 +78,6 @@
       <h2 class="h2">You decide how much to manage.</h2>
       <p class="lede">Hand over everything but your code, or keep the whole server to yourself. You can mix all four in one project.</p>
     </div>
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="table-scroll" tabindex="0" role="region" aria-label="Who takes care of what">
       <table class="how">
         <thead><tr><td></td>{#each ways as way}<th scope="col">{way}</th>{/each}</tr></thead>

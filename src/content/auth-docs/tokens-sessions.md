@@ -14,7 +14,7 @@ These are the defaults. Change them for the tenant in the console under **Securi
 
 ## Refresh tokens change every time
 
-Each refresh returns a new refresh token, and the old one is done. If an old one is used again within 10 seconds, for example by a second browser tab, it gets the same answer. After that, Auth takes it for a stolen token: it ends the session and every token of it.
+Each refresh returns a new refresh token, and the old one is done. If your app uses an old one again within 10 seconds, for example from a second tab, it gets `invalid_grant` and nothing else happens. After that, Auth takes it for a stolen token and ends the session with every token of it. So let only one part of your app refresh at a time.
 
 So keep the newest token, and let only one part of your app refresh at a time.
 

@@ -22,12 +22,13 @@
     open = false;
   });
 
+  // The icon that was tapped may be gone already, so ask for the way the click took.
   function close(event) {
     if (!open) return;
     if (event.type === "keydown") {
       if (event.key !== "Escape") return;
       button.focus();
-    } else if (menu?.contains(event.target) || button.contains(event.target)) return;
+    } else if (event.composedPath().some((node) => node === menu || node === button)) return;
     open = false;
   }
 </script>

@@ -1,11 +1,11 @@
 {
   "name": "Maintainerd",
   "short_name": "Maintainerd",
-  "description": "Maintainerd is an open-source, self-hostable catalog of cloud-style product and platform services. Run each service standalone, or connect them through M9d-Core for a shared control plane.",
+  "description": "Free, open-source cloud software that you run on your own servers.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "/assets/android-chrome-192x192.png",

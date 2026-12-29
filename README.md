@@ -1,60 +1,52 @@
-# Maintainerd Website
+# The Maintainerd website
 
-[Official Website](https://maintainerd.github.io/)
+The source of [maintainerd.github.io](https://maintainerd.github.io/): the pages about every product, the guides, and the API reference.
 
-Maintainerd is an open-source cloud platform: a self-hostable service catalog with AWS-style breadth and Coolify-style ownership. The site is intentionally multi-page so each service can grow into its own product area with overview pages, documentation, API reference, and examples.
+It is built with [Svelte](https://svelte.dev) and [Vite](https://vite.dev). Every page is written as finished HTML when the site is built, so it opens at once, works without JavaScript, and can be found by search engines.
 
-## Development
+## Run it
 
-The site is built with plain Svelte and Vite.
+You need Node.js 22 or newer.
 
 ```bash
 npm install
-npm run dev
+npm run dev       # work on it, with live updates
+npm run build     # build the site into dist/
+npm run preview   # look at the built site
 ```
 
-Build the production artifact locally with:
+A push to `main` publishes the site with GitHub Actions.
 
-```bash
-npm run build
-```
+## Where to find things
 
-The generated site is written to `dist/`. GitHub Actions deploys that folder to GitHub Pages on pushes to `main`.
+| Folder | What is in it |
+|---|---|
+| `src/pages` | One file for each kind of page |
+| `src/components` | Parts that pages share, such as the header, cards and artwork |
+| `src/data/products.js` | Every product with its state, texts and place on the roadmap |
+| `src/data/auth`, `src/data/authGrpc.js` | The API and gRPC reference of Auth |
+| `src/data/authDocs.js`, `src/data/secretDocs.js` | The menus of the guides |
+| `src/content` | The guides, in Markdown |
+| `src/lib` | Addresses, Markdown, search |
+| `scripts/prerender.js` | Writes the finished pages, the sitemap and the search index |
+| `static` | Pictures, icons and other files that are copied as they are |
 
-The post-build script copies the SPA entry file to each known clean URL path, so GitHub Pages can serve routes such as `/services/` and `/services/auth/docs/` directly. It also writes `404.html` as a fallback for unknown client-side routes.
+## Change a guide
 
-For repository settings, use GitHub Pages with GitHub Actions as the publishing source. The source app and the deployment workflow live in this repository; a second repository is not needed.
+1. Edit the file in `src/content/auth-docs`. The first line is the title, and the first paragraph is the description that search engines show.
+2. Link to another guide with `[text](#its-file-name)`.
+3. For a new guide, add it to the menu in `src/data/authDocs.js`.
 
-## Site Structure
+Write short sentences and plain words. Say what to do first, and why afterwards.
 
-- `/` - platform overview
-- `/services/` - full service catalog
-- `/services/<service>/` - individual service pages
-- `/services/auth/docs/` - Auth documentation example
-- `/services/auth/api/` - Auth API reference shell
+## Add a product
 
-## Source Structure
+Add it to `src/data/products.js`. Its page, its card, its place on the roadmap and its address follow from there.
 
-- `src/App.svelte` - top-level app and simple route switch
-- `src/main.js` - browser entry point
-- `src/components/layout/` - site-wide layout components such as the header and footer
-- `src/components/ui/` - reusable presentation components such as brand logos, buttons, badges, cards, page heroes, and terminal blocks
-- `src/pages/` - page-level screens, with service-specific pages grouped under `src/pages/services/`
-- `src/data/` - asset paths, service catalog, and Auth documentation navigation data
-- `src/content/auth-docs/` - Auth documentation markdown sections
-- `src/utils/` - client-side routing and content-loading helpers
-- `static/` - static images, icons, manifest, robots, verification, and `.nojekyll`
-- `scripts/postbuild.js` - GitHub Pages clean URL generation
+## The look
 
-## Platform Positioning
+Colors, spacing and type are in `src/app.css` and match the Auth console. Icons come from [Lucide](https://lucide.dev), and all of them are listed in `src/components/Icon.svelte`.
 
-Maintainerd provides built-in services such as Core, Domains, Docker, Kubernetes, Database, Auth, Secret, Gateway, Storage, Messaging, CMS, Workflow, Jobs, Observability, Billing, Project, and Support. Core can also orchestrate external applications and third-party container images from Docker Hub or private registries.
+## Help
 
-## Project Links
-
-- GitHub: https://github.com/maintainerd
-- Website: https://maintainerd.github.io/
-
-## License
-
-This site and documentation are part of the Maintainerd open-source project.
+See the [community page](https://maintainerd.github.io/community/), or open an issue here when something on the site is wrong.

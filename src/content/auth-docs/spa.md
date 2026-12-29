@@ -25,7 +25,7 @@ Copy into the app's config:
 ```ts
 import { UserManager, WebStorageStateStore, InMemoryWebStorage } from 'oidc-client-ts'
 
-const tenantLogin = 'https://acme.identity.auth.example.com' // omit for the system tenant
+const tenantLogin = 'https://acme.identity.auth.example.com' // leave this out for the first tenant
 
 export const auth = new UserManager({
   authority: 'https://identity-api.auth.example.com',

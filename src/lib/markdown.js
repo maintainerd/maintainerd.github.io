@@ -12,7 +12,8 @@ const COPY = '<button class="copy" type="button" data-copy>Copy</button>';
 // address: a guide links to another one with #slug, which becomes a page of its own here.
 // Returns the title, the first paragraph and the headings beside the HTML.
 export function renderGuide(markdown, { guides = new Set(), base = "" } = {}) {
-  const seen = new Map();
+  // "app" is the id of the page root, so a heading may not take it.
+  const seen = new Map([["app", 1]]);
   const headings = [];
   let title = "";
   const own = new Set();

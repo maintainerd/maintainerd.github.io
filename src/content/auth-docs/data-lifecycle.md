@@ -40,4 +40,4 @@ The name, email, phone, profiles, linked accounts, second factors, devices, sess
 
 ## Backups
 
-Erased data is still in the backups you made before. Decide how long you keep them, and erase again after you restore an old one. The [backup guide](https://github.com/maintainerd/maintainerd-auth/blob/main/docs/operations/backup-and-restore.md) covers both.
+Erased data is still in the backups you made before. Decide how long you keep them. After you restore an old one, erase those people again. How to make backups is under [Deployment](#deployment).

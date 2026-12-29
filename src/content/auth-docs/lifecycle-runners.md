@@ -1,39 +1,37 @@
-# Lifecycle Runners
+# Background work
 
-Auth starts background workers alongside REST so operational state stays current without a separate maintenance process.
+Auth does some work by itself, next to answering requests. You do not have to schedule anything.
 
-## Startup Sequence
+| Work | How often |
+|---|---|
+| Delete old log entries, as long as [each tenant wants](#audit) | Daily |
+| Prepare the log tables for the next month | Daily |
+| Erase closed accounts when their waiting time is over | Every 15 minutes |
+| Remove expired codes, tokens and sign-ins that were not finished | Every 5 minutes |
+| Deliver events and webhooks, and repeat failed ones | All the time |
+| Delete old deliveries | Every 5 minutes |
+| Change the signing key, if you [turned that on](#secrets) | When it is due |
+| Load signing keys that another copy created | Every minute |
+| Read secrets again from the store | Every 5 minutes |
 
-At startup Auth:
+## With several copies
 
-- Loads configuration and secrets.
-- Initializes OpenTelemetry logs, traces, and metrics.
-- Initializes JWT signing keys from env or the database.
-- Connects to PostgreSQL and Redis.
-- Runs database migrations.
-- Wires the application services.
-- Starts background workers.
-- Starts REST and, if enabled, gRPC.
+Every copy starts these jobs. Where only one may do the work, such as changing a key, the copies agree on it in the database. If a copy stops, another one goes on.
 
-## Migrations
+## At the start
 
-Migrations run before the application services are used. PostgreSQL advisory locking ensures only one replica applies migrations at a time when several instances start against the same database.
+1. Read the settings and secrets. If one is missing, stop and say which.
+2. Connect to PostgreSQL and Redis, with some patience.
+3. [Update the tables](#database-redis), if needed.
+4. Load the signing keys.
+5. Start the background work, the pages and the APIs.
 
-## Workers
+`/readyz` answers `200` when all of this is done.
 
-Auth starts workers for:
+## At the stop
 
-- Auth event retention.
-- Tenant data retention.
-- OAuth short-lived row cleanup.
-- Data erasure processing.
-- Auth event partition management.
-- Signing-key rotation when keys are database-backed.
-- Secret refresh.
-- gRPC serving when enabled.
+Auth finishes the requests it is working on. With `SHUTDOWN_DELAY_SECONDS`, it first reports that it is not ready and waits, so the load balancer has time to send new requests elsewhere.
 
-## Signing-Key Ownership
+## If a job fails
 
-When `JWT_PRIVATE_KEY` is set, the operator owns signing-key rotation by changing the secret and redeploying. Automatic rotation is disabled because process-local keys are not shared across replicas.
-
-When JWT keys are database-backed, Auth can rotate signing keys through shared persistent state and keep JWKS consistent across replicas.
+It writes the error to the log and tries again the next time. See [Observability](#observability).

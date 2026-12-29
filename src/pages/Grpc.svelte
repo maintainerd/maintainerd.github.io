@@ -32,7 +32,6 @@
         {#each grpcOverview as section}
           <h2 id={section.id}>{section.title}</h2>
           <p>{section.text}</p>
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
           <div class="table-scroll" tabindex="0" role="region" aria-label={section.title}>
             <table class="tbl"><tbody>{#each section.rows as [name, value, text]}<tr><th scope="row">{name}</th><td><code>{value}</code></td><td>{text}</td></tr>{/each}</tbody></table>
           </div>

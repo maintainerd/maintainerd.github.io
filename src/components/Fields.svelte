@@ -3,7 +3,6 @@
   let { label, rows, columns } = $props();
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="table-scroll" tabindex="0" role="region" aria-label={label}>
   <table class="tbl">
     <thead><tr>{#each columns as [title]}<th scope="col">{title}</th>{/each}</tr></thead>

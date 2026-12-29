@@ -1,35 +1,41 @@
-# Transport Security
+# Transport security
 
-Auth uses different transport rules for public browser flows, internal management traffic, gRPC, and sender-constrained OAuth tokens.
+What is encrypted on the way, and what you have to do for it.
 
-## Public And Internal HTTP
+## Browsers and apps
 
-Terminate TLS at the edge for public browser traffic. Keep the internal management API and management port private. Cookie security is controlled with:
+Auth itself speaks plain HTTP. Your proxy adds HTTPS in front, as shown under [Deployment](#deployment). It must send `X-Forwarded-Proto: https`, or cookies are not set.
 
-- `COOKIE_SECURE`
-- `COOKIE_SAMESITE`
-- `COOKIE_DOMAIN`
+In production, Auth also tells browsers to use only HTTPS from then on (HSTS), and `COOKIE_SECURE=false` is refused.
 
-Cookie-authenticated state-changing routes use CSRF protection. Bearer and DPoP tokens are explicit credentials and are not treated as ambient browser cookies.
+## To the database and others
 
-## gRPC TLS
+| Connection | Setting |
+|---|---|
+| PostgreSQL | `DB_SSLMODE=verify-full` |
+| Redis | An address with `rediss://` |
+| RabbitMQ | An address with `amqps://` |
+| Vault | HTTPS, required in production |
+| Mail server | TLS or SSL, in the console |
 
-Production gRPC requires TLS certificate and key configuration. A non-control-plane gRPC listener can require mTLS with `GRPC_REQUIRE_MTLS=true`.
+## gRPC
 
-Control-plane mode always requires mTLS. When `CONTROL_PLANE_ENABLED=true`, Auth refuses to start unless these are valid:
+| Setting | What it does |
+|---|---|
+| `GRPC_TLS_CERT_FILE`, `GRPC_TLS_KEY_FILE` | The certificate of the server. Required in production. |
+| `GRPC_CLIENT_CA_FILE` | Who may issue certificates for callers |
+| `GRPC_REQUIRE_MTLS=true` | Callers must show such a certificate |
 
-- `GRPC_TLS_CERT_FILE`
-- `GRPC_TLS_KEY_FILE`
-- `GRPC_CLIENT_CA_FILE`
+With `CONTROL_PLANE_ENABLED=true`, all of this is required and cannot be turned off.
 
-`GRPC_REQUIRE_MTLS=false` cannot downgrade a control-plane instance.
+An application can also be tied to one certificate. Then its token is useless without it.
 
-## Certificate-Bound Tokens
+## Tokens that cannot be stolen
 
-gRPC can enforce certificate-bound access tokens for registered clients. When a client has a certificate thumbprint, the caller must present the matching verified client certificate on the mTLS connection.
+A normal token works for whoever has it. With DPoP, it is bound to a key that never leaves the app, and each request proves that the app still has the key.
 
-## DPoP
+1. In the [application](#clients), require DPoP.
+2. Use a library that supports it.
+3. The app then sends `Authorization: DPoP <token>` with a proof.
 
-HTTP OAuth/resource paths support DPoP sender-constrained tokens. Clients can require DPoP, token responses can carry `token_type=DPoP`, access tokens carry `cnf.jkt`, refresh tokens preserve the DPoP key binding, and required clients use server-issued single-use `DPoP-Nonce` values.
-
-DPoP-bound access tokens are refused over gRPC because a DPoP proof is bound to an HTTP method and URL, not to a gRPC method.
+Refresh tokens are bound too. DPoP works over HTTP only, not over gRPC.

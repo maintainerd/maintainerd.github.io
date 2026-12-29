@@ -9,8 +9,8 @@
   let { onsearch } = $props();
 
   const icons = {
-    "Start": "rocket", "Production configuration": "terminal", "Tenants and users": "users", "Applications and federation": "plug",
-    "Authorization": "key", "Developer integration": "code", "Operations": "activity", "Reference": "book"
+    "Start": "rocket", "Connect your app": "plug", "People and tenants": "users", "Applications and providers": "layers",
+    "Permissions": "key", "Security and look": "shield", "Run it": "terminal", "Reference": "book"
   };
   const start = [
     ["rocket", "Quick start", "Run Auth on your computer with one script.", "/services/auth/docs/quickstart/"],
