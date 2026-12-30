@@ -1,6 +1,6 @@
 # Features
 
-Everything that Auth can do in version 0.2.2.
+Everything that Auth can do in version 0.2.3.
 
 ## Signing in
 
@@ -92,7 +92,7 @@ Everything that Auth can do in version 0.2.2.
 - Rules for passwords, with a check against known leaks
 - Lockout after wrong tries, and limits for each address
 - Allowed and blocked internet addresses
-- Warnings about new devices and impossible journeys
+- An email to the person when a new device signs in, and warnings about impossible journeys
 - Secrets encrypted in the database, and signing keys that change by themselves
 - Closing an account ends all its sessions at once
 

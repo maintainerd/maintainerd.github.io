@@ -136,7 +136,7 @@ export const products = [
 
   // Security
   {
-    slug: "auth", group: "security", name: "Auth", icon: "shield", mark: "shield", status: "ready", version: "0.2.2",
+    slug: "auth", group: "security", name: "Auth", icon: "shield", mark: "shield", status: "ready", version: "0.2.3",
     short: "Sign-in, users and permissions",
     headline: "Secure sign-in, on your own servers.",
     lede: "Maintainerd Auth gives your apps one place for users, sign-in and permissions. Free, open source, and running in minutes.",
@@ -476,7 +476,7 @@ export const openSourceApps = [
 
 export const roadmap = [
   { status: "ready", label: "Ready to use", title: "You can use it now", text: "Released, tested and documented.",
-    items: [["auth", `Sign-in, users and permissions for all your apps. Version 0.2.2.`]] },
+    items: [["auth", `Sign-in, users and permissions for all your apps. Version 0.2.3.`]] },
   { status: "building", label: "In development", title: "We are building it", text: "The code is public. Expect changes.",
     items: [["secret", "A vault for keys and passwords, with its own console."], ["core", "One place to see and control all products."]] },
   { status: "planned", label: "Next", title: "Then this", text: "The base of the developer platform.",

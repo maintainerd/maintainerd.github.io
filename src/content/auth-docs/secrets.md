@@ -112,9 +112,18 @@ To replace the key in `JWT_PRIVATE_KEY` itself, change both parts **and give `JW
 
 1. Create a new key.
 2. Put the old one into `APP_ENCRYPTION_KEYS_PREVIOUS`, and the new one into `APP_ENCRYPTION_KEY`.
-3. Restart all copies.
+3. Restart all copies. New secrets now use the new key, and old ones can still be read.
+4. Move the old ones too, while Auth keeps running:
 
-New secrets now use the new key, and old ones can still be read. A stored secret moves to the new key when it is saved again. There is no command yet that does it for all of them, so keep the old key in the list.
+```bash
+docker exec <container> auth reencrypt
+```
+
+5. When it ends with `failed: 0`, empty `APP_ENCRYPTION_KEYS_PREVIOUS` and restart.
+
+You can run the command as often as you like. If it finds a secret that none of your keys opens, it names the row and ends with an error. Then keep the old key and add the one that is missing.
+
+Keep the old key together with the backups from before the change. **If the key leaked**, also renew the secrets themselves, such as those of your applications and sign-in providers.
 
 ## Change the others
 
