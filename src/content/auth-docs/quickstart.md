@@ -59,7 +59,7 @@ In the console, open **Applications** and create one. Choose what you are buildi
 | Start again | `docker compose up -d` |
 | Read the log | `docker compose logs -f auth` |
 | Update to the newest release | `bash setup.sh` |
-| Stay on one version | Set `image: xreyc/maintainerd-auth:0.2.2` in `docker-compose.yml`, then `docker compose up -d` |
+| Stay on one version | Set `image: xreyc/maintainerd-auth:0.2.3` in `docker-compose.yml`, then `docker compose up -d` |
 | Start over (**deletes all data**) | `docker compose down -v`, then `docker compose up -d` |
 
 Read the [release notes](https://github.com/maintainerd/maintainerd-auth/releases) before you update. A database of v0.1.0 cannot be updated: start over.

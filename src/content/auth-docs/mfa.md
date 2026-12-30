@@ -16,7 +16,7 @@ Backup codes come with the authenticator app. With any other factor, people crea
 
 ## Set the rules
 
-In the console, open **Security** and then **MFA Configuration**. You decide which factors are allowed, whether a second factor is required, how long people have to add one, and how long a trusted device is remembered.
+In the console, open **Security** and then **MFA**. You decide which factors are allowed, whether a second factor is required, how long people have to add one, and how long a trusted device is remembered.
 
 A new tenant starts with these rules: a second factor is optional; passkeys, authenticator apps and backup codes are allowed; email and SMS codes are off; and a trusted device is remembered for 14 days.
 

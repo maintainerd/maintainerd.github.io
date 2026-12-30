@@ -100,7 +100,7 @@ The rest is under [Environment variables](#environment), and other places for se
 ```yaml
 services:
   auth:
-    image: xreyc/maintainerd-auth:0.2.2
+    image: xreyc/maintainerd-auth:0.2.3
     restart: unless-stopped
     env_file: .env
     ports:
@@ -137,7 +137,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: auth
-          image: xreyc/maintainerd-auth:0.2.2
+          image: xreyc/maintainerd-auth:0.2.3
           envFrom:
             - configMapRef: { name: maintainerd-auth-config }
             - secretRef: { name: maintainerd-auth-secrets }

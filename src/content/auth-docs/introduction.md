@@ -2,7 +2,7 @@
 
 Maintainerd Auth gives your apps one place for users, sign-in and permissions. You run it on your own server, in one container, and it is free and open source.
 
-These guides are for version 0.2.2.
+These guides are for version 0.2.3.
 
 ## Where to start
 

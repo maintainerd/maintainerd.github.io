@@ -102,13 +102,15 @@ Auth looks for patterns that one account alone does not show.
 | One address with many wrong passwords | Counts as a risk. A very high risk is blocked. | On |
 | One address that tries many accounts | The same | On |
 | Two sign-ins from places too far apart | Writes it to the log | On |
-| A device that was never used before | Writes it to the log | On |
+| A device that was never used before | Sends the person an email, and writes it to the log | On |
 | A password that appears in a leak | Checks at sign-in | On |
 | A risky sign-in | Asks for the second factor | Off |
 
+A device is a browser on a system, such as Chrome on Android. A new address or an update of the browser does not count, and neither does the first device of an account. The email goes only to a confirmed address. People who sign in with Google or another provider get such messages from there.
+
 ## Allowed addresses
 
-Under **IP Restrictions**, you decide from where people can sign in. A rule is one address or a range, such as `198.51.100.0/24`, for IPv4 or IPv6.
+Under **IP Rules**, you decide from where people can sign in. A rule is one address or a range, such as `198.51.100.0/24`, for IPv4 or IPv6.
 
 | Your rules | Who gets in |
 |---|---|
